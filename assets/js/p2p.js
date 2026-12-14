@@ -110,7 +110,7 @@ async function ensureAuth(id,ms=7000){
 function connectTo(id){
   if(conns[id]||!peer?.open)return;
   const c=peer.connect(id,{reliable:true});if(!c)return;wire(c);
-  setTimeout(()=>{if(!c.open||!c.auth){if(conns[id]===c)delete conns[id];try{c.close()}catch{}flush(id)}},8000);
+  setTimeout(()=>{if(!c.open||!c.auth){if(conns[id]===c)delete conns[id];try{c.close()}catch{}flush(id)}},15000);
 }
 // small events (seen, reactions, unsend, delivery receipts) also wait in a queue until delivered
 function sendCtl(to,d){
@@ -132,9 +132,9 @@ function flush(uid){
     for(const m of pend){
       // ack watchdog: no delivery receipt in 15s -> send again
       // (receiver dedupes by id, duplicate chunks are ignored)
-      if(sent.has(m.id)&&Date.now()-(sentAt[m.id]||0)>15000){sent.delete(m.id);delete sentAt[m.id]}
+      if(sent.has(m.id)&&!c._up?.has(m.id)&&Date.now()-(sentAt[m.id]||0)>(m.file?30000:15000)){sent.delete(m.id);delete sentAt[m.id]}
       if(sent.has(m.id))continue;sent.add(m.id);sentAt[m.id]=Date.now();
-      if(m.file)sendFile(c,cid,m);else try{c.send({t:"msg",n:me.name,m:pack(m)})}catch{sent.delete(m.id)}
+      if(m.file){(c._up=c._up||new Set).add(m.id);sendFile(c,cid,m).finally(()=>{c._up.delete(m.id);sentAt[m.id]=Date.now()})}else try{c.send({t:"msg",n:me.name,m:pack(m)})}catch{sent.delete(m.id)}
     }
     // control events (unsend/reaction/seen) are idempotent: resend a
     // few times over ~1 minute instead of fire-and-forget
@@ -146,7 +146,7 @@ function flush(uid){
       if(dirty)save();
     }
   }else if(!c)connectTo(uid); // something is waiting: dial now, don't wait for the presence poll
-  else if(!c.auth&&Date.now()-(c._born||0)>8000){
+  else if(!c.auth&&Date.now()-(c._born||0)>15000){
     if(conns[uid]===c)delete conns[uid];
     try{c.close()}catch{}
     connectTo(uid);

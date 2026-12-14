@@ -102,6 +102,7 @@ export const api = {
    Subscribers get the connections list + my fresh profile each round. */
 const FG = 4000, BG = 180000;
 const subs = new Set();
+let meAt = 0;
 let timer, busy = false, again = false, lastTxt = "";
 async function poll() {
   clearTimeout(timer);
@@ -110,7 +111,7 @@ async function poll() {
   busy = true;
   if (subs.size) {
     try {
-      const [connections, me] = await Promise.all([api.connections(), api.me()]);
+      const [connections, me] = await Promise.all([api.connections(), Date.now() - meAt > 30000 ? api.me().then((u) => { meAt = Date.now(); return u; }) : null]);
       const txt = JSON.stringify(connections);
       if (txt !== lastTxt) {
         let okAll = true;

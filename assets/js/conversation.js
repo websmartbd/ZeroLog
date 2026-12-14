@@ -58,7 +58,7 @@ function renderMsgs(force){
       const cb=m.missed&&!mine;
       inner=`<div class="b callb${cb?" cb":""}${m.missed?" ms":""}" data-v="${m.video?1:0}"><span class="cic">${ic(m.missed?"phoneX":m.video?"video":"phone")}</span><div><b>${m.missed?"Missed ":""}${m.video?"video":"voice"} call</b><small>${m.missed?(mine?"No answer":"Tap to call back"):talkTxt(m.dur)}</small></div>${meta}</div>`;
     }else if(m.file){
-      const k=m.file.kind,pv=prog[m.id],busy=!m.have||(m.pending&&pv!=null&&pv<1);
+      const k=m.file.kind,pv=prog[m.id],busy=!m.have||(m.pending&&pv!=null);
       const label=k==="img"?"Photo":k==="vid"?"Video":"File";
       const pr=busy?`<span class="prog"><i class="spin"></i>${m.have?"Sending":"Receiving"} <span data-prog="${esc(m.id)}">${Math.round((pv||0)*100)}%</span></span>`:"";
       if(m.lost)inner=`<div class="b filb"><div class="lost">${label} no longer available</div>${meta}</div>`;
