@@ -174,7 +174,7 @@ function paintDevs(){
 }
 $("lkGrp").onclick=async e=>{const b=e.target.closest("[data-un]");if(!b)return;const d=lkDevs.find(x=>x.lid===b.dataset.un);if(d&&await ask("Unlink "+d.name+"?","Chats will be removed from that device.","Unlink")){lkUnlink(d.lid);toast("Device unlinked")}};
 async function openQr(){
-  if(!peer?.open)return toast("Still connecting. Try again in a moment.");
+  if(!peerUp())return toast("Still connecting. Try again in a moment.");
   $("qrBox").innerHTML="";$("qrTm").textContent="";$("qrm").classList.remove("hide");
   if(typeof qrcode==="undefined"){try{await loadScript(QRGEN)}catch{closeQr();return toast("Couldn't load the QR code. Check the internet connection.")}}
   newQr();
@@ -213,7 +213,7 @@ function wireHost(c){
   c.on("error",()=>{});
 }
 function lkDial(){
-  if(!LINKED()||!peer?.open||hostC)return;
+  if(!LINKED()||!peerUp()||hostC)return;
   const L=me.linked,n=rid()+rid(),c=peer.connect(L.host,{reliable:true,metadata:{lk:"dev"}});if(!c)return;
   c._n=n;c._ok=false;wireHost(c);
   c.on("open",async()=>{

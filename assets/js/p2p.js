@@ -107,8 +107,20 @@ async function ensureAuth(id,ms=7000){
   for(const t=Date.now();Date.now()-t<ms;){await sleep(150);if(ok())return true;if(!conns[id]&&!devConns[id])connectTo(id)}
   return false;
 }
+// Is signalling usable? peer.open can stay false forever after a reconnect (the PeerJS server
+// re-attaches the socket without sending OPEN again), so look at the socket itself.
+const peerUp=()=>!!peer&&!peer.destroyed&&!peer.disconnected&&(peer.open||!!peer.socket?._wsOpen?.());
+async function waitPeer(ms=8000){
+  for(const t=Date.now();;){
+    if(peerUp())return true;
+    if(Date.now()-t>ms)return false;
+    if(peer?.disconnected&&!peer.destroyed){try{peer.reconnect()}catch{}}
+    else if((!peer||peer.destroyed)&&!LINKED())initPeer();
+    await sleep(300);
+  }
+}
 function connectTo(id){
-  if(conns[id]||!peer?.open)return;
+  if(conns[id]||!peerUp())return;
   const c=peer.connect(id,{reliable:true});if(!c)return;wire(c);
   setTimeout(()=>{if(!c.open||!c.auth){if(conns[id]===c)delete conns[id];try{c.close()}catch{}flush(id)}},15000);
 }
@@ -165,6 +177,6 @@ function flushAll(){
 
 
 // console diagnostic: run zlDebug() in DevTools
-window.zlDebug=()=>({me:me?.id,peerOpen:!!peer?.open,peerDisc:!!peer?.disconnected,peerDestroyed:!!peer?.destroyed,
+window.zlDebug=()=>({me:me?.id,peerOpen:!!peer?.open,peerUp:peerUp(),peerDisc:!!peer?.disconnected,peerDestroyed:!!peer?.destroyed,
   contacts:[...contacts.keys()],
   conns:[...allConns].map(c=>({peer:c.peer,open:c.open,auth:c.auth,ice:c.peerConnection?.iceConnectionState}))});

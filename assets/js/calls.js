@@ -4,7 +4,7 @@ let dropIncoming=null;
 // send a call signal right now; opens a data connection first if there isn't one yet
 const ctlNow=(id,d)=>{
   let c=conns[id]||devConns[id];
-  if(!c){if(!peer?.open)return;c=peer.connect(id,{reliable:true});if(!c)return;wire(c)}
+  if(!c){if(!peerUp())return;c=peer.connect(id,{reliable:true});if(!c)return;wire(c)}
   if(c.auth){try{c.send(d)}catch{}}else(c._q=c._q||[]).push(d);
 };
 let peerTry=0;addEventListener("pagehide",()=>{try{peer?.destroy()}catch{}});

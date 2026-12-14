@@ -107,7 +107,8 @@ function startPeer(o){
 }
 async function startCall(v){
   if(!cur||call||incoming||cm)return;
-  if(!peer?.open)return toast("Call service is still connecting. Try again in a moment.");
+  if(!await waitPeer())return toast("Call service is still connecting. Try again in a moment.");
+  if(!cur||call||incoming||cm)return;
   if(LINKED()&&!me.linked.cert)return toast("Open ZeroLog on your computer once so this phone can make calls.");
   const u=cur;cm={caller:true,video:v,cid:curCid,user:u,start:0,peerId:u.id,setup:true};
   if(!await ensureAuth(u.id)){cm=null;return toast(`Couldn't reach ${u.name} securely. Try again when they're online.`)}
