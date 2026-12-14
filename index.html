@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" id="tc" content="#ffffff">
+<meta name="description" content="Private chat, voice and video calls. Your chats stay on your device.">
+<script>/* apply the saved theme before anything paints */try{const t=localStorage.getItem("chatly_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
+<title>ZeroLog</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="assets/manifest.webmanifest">
+<link rel="preload" href="assets/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- app-css:start -->
+<link rel="stylesheet" href="assets/dist/app.9002cf0d9a.css">
+<!-- app-css:end -->
+</head>
+<body>
+<div id="bootsk" aria-hidden="true"><div class="sk-side"><div class="sk-head"><div class="sk-av"></div><div class="sk-ln w1"></div></div><div class="sk sk-search"></div><div class="sk-row"><div class="sk-av"></div><div class="sk-mid"><div class="sk-ln w1"></div><div class="sk-ln w2"></div></div></div><div class="sk-row"><div class="sk-av"></div><div class="sk-mid"><div class="sk-ln w1"></div><div class="sk-ln w2"></div></div></div><div class="sk-row"><div class="sk-av"></div><div class="sk-mid"><div class="sk-ln w1"></div><div class="sk-ln w2"></div></div></div><div class="sk-row"><div class="sk-av"></div><div class="sk-mid"><div class="sk-ln w1"></div><div class="sk-ln w2"></div></div></div><div class="sk-row"><div class="sk-av"></div><div class="sk-mid"><div class="sk-ln w1"></div><div class="sk-ln w2"></div></div></div><div class="sk-row"><div class="sk-av"></div><div class="sk-mid"><div class="sk-ln w1"></div><div class="sk-ln w2"></div></div></div></div><div class="sk-main"><div class="sk-bub"></div><div class="sk-bub me"></div><div class="sk-bub tall"></div><div class="sk-bub me"></div></div></div>
+
+<section id="lock" class="login hide">
+  <form id="ulF" class="box">
+    <div class="mark" data-i="lock"></div>
+    <h1>ZeroLog is locked</h1>
+    <p>Enter your passcode to open your chats.</p>
+    <input id="ulP" type="password" placeholder="Passcode" autocomplete="current-password" required>
+    <button id="ulB" class="btn">Unlock</button>
+    <small id="ulE" class="pce" role="alert"></small>
+    <button type="button" class="lnk" id="ulR">Forgot passcode? Reset this device</button>
+  </form>
+</section>
+<section id="login" class="login hide">
+  <div class="hero">
+    <div class="brand"><div class="mark" data-i="msg"></div><h1>ZeroLog</h1></div>
+    <h2>Your chats stay with you.</h2>
+    <p>Private chat, audio and video calls.</p>
+    <div class="demo" aria-hidden="true"><span>Are you free to talk?</span><span>Yes, call me 📞</span></div>
+  </div>
+  <form id="lf" class="box">
+    <label id="lfT"></label>
+    <input id="nm" placeholder="Your name" maxlength="24" autocomplete="name">
+    <input id="un" maxlength="60" autocomplete="username" autocapitalize="none">
+    <div class="pwrap"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="eye" id="pwEye" title="Show password" aria-label="Show password" data-i="eye"></button></div>
+    <input id="em" type="email" placeholder="Email (to reset your password)" autocomplete="email">
+    <button id="go" class="btn">Continue</button>
+    <div id="fpM" class="fpm hide" role="status"></div>
+    <div class="lrow"><button type="button" class="lnk" id="fp">Forgot password?</button><button type="button" class="lnk" id="sw"></button></div>
+    <div class="or" id="lkOr">or</div>
+    <button type="button" class="btn alt" id="lkGo"><span data-i="qr"></span>Connect existing account</button>
+    <small>Chats, photos and videos are saved only on your device. We don’t store your chats. <a href="/privacy">Privacy policy</a></small>
+  </form>
+</section>
+
+<div id="app" class="hide">
+  <aside id="side" class="side">
+    <header class="side-h">
+      <button id="meAv" class="meav" title="Profile and settings"></button>
+      <h1>Chats</h1>
+      <button class="ib" id="bell" title="Enable notifications" data-i="bell"></button>
+    </header>
+    <label class="search"><span data-i="search"></span><input id="q" placeholder="Search chats or a username" autocomplete="off"></label>
+    <div id="net" class="net hide"></div>
+    <div id="lkBar" class="lkbar hide"></div>
+    <div id="reqs"></div>
+    <div id="list" class="list"></div>
+    <div id="drw" class="drw hide" aria-hidden="true">
+      <div class="drw-p" role="region" aria-label="Settings">
+        <header class="drw-h"><h2>Settings</h2><button class="ib" id="drwX" title="Close" data-i="x"></button></header>
+        <section class="pcard">
+          <button type="button" class="phb" id="phB" title="Change photo"><span id="phAv"></span><span class="cam" data-i="camera"></span></button>
+          <input type="file" id="phF" accept="image/*" hidden>
+          <div class="pinfo">
+            <b id="pfN"></b>
+            <small class="pst"><i></i>Active now</small>
+            <button type="button" class="lnk hide" id="phRm">Remove photo</button>
+          </div>
+        </section>
+        <div class="fld">
+          <span>Name</span>
+          <div class="nmview" id="pnV"><b id="nmT"></b><button type="button" class="ib pen" id="pnE" title="Edit name" data-i="pen"></button></div>
+          <form class="nmrow hide" id="nmF">
+            <input id="nmE" maxlength="24" autocomplete="off" required aria-label="Your name">
+            <button class="ib ok" id="nmS" title="Save name" data-i="check"></button>
+            <button type="button" class="ib cx" id="nmX" title="Cancel" data-i="x"></button>
+          </form>
+        </div>
+        <div class="fld">
+          <span>Security</span>
+          <div class="grp">
+            <div class="srow"><span data-i="lock"></span><div class="stx"><b>App lock</b><small id="alS">Ask for a passcode when ZeroLog opens</small></div><button type="button" class="pill" id="alB">Turn on</button></div>
+          </div>
+        </div>
+        <div class="fld" id="lkF">
+          <span>Linked devices</span>
+          <div class="grp" id="lkGrp">
+            <button type="button" class="srow lkadd" id="lkAdd"><span data-i="qr"></span><span class="stx"><b>Link a device</b><small>Show a QR code to scan with your phone</small></span></button>
+          </div>
+        </div>
+        <div class="fld" id="bkF">
+          <span>Backup</span>
+          <div class="grp">
+            <button type="button" class="srow" id="bkSave"><span data-i="lock"></span><span class="stx"><b>Save a backup</b><small>Text messages, protected by a password</small></span></button>
+            <button type="button" class="srow" id="bkLoad"><span data-i="lock"></span><span class="stx"><b>Restore a backup</b><small>Use the same account</small></span></button>
+          </div>
+          <input type="file" id="bkFile" accept=".zlbak" hidden>
+        </div>
+        <div class="fld" id="stF">
+          <span>Storage on this device</span>
+          <div class="grp stg">
+            <div class="st-top"><b id="stT">…</b><small id="stS"></small></div>
+            <div class="sbar" id="stBar" aria-hidden="true"><i class="k-c" hidden></i><i class="k-m" hidden></i><i class="k-f" hidden></i></div>
+            <ul class="sleg">
+              <li><i class="k-c"></i><span>Chats</span><small id="stCn"></small><b id="stC">–</b></li>
+              <li><i class="k-m"></i><span>Photos &amp; videos</span><small id="stMn"></small><b id="stM">–</b></li>
+              <li><i class="k-f"></i><span>Files</span><small id="stFn"></small><b id="stFl">–</b></li>
+            </ul>
+            <button type="button" class="stcl" id="stCl"><span data-i="trash"></span>Clean up unused data</button>
+          </div>
+        </div>
+        <div class="note"><span data-i="shield"></span><p>Your messages go straight from device to device. Only account details are kept online, so people can find and connect with you.</p></div>
+        <div class="fld" id="delF">
+          <div class="grp">
+            <button type="button" class="srow" id="delAcc"><span data-i="trash"></span><span class="stx"><b>Delete account</b><small>Removes your account permanently</small></span></button>
+          </div>
+        </div>
+        <div class="grow"></div>
+        <footer class="dfoot">
+          <div class="seg" id="thm" role="radiogroup" aria-label="Theme">
+            <button type="button" data-t="light" title="Light" aria-label="Light"><span data-i="sun"></span></button>
+            <button type="button" data-t="dark" title="Dark" aria-label="Dark"><span data-i="moon"></span></button>
+            <button type="button" data-t="system" title="Match device" aria-label="Match device"><span data-i="monitor"></span></button>
+          </div>
+          <button type="button" class="lo" id="out" title="Log out" aria-label="Log out"><span data-i="logout"></span></button>
+        </footer>
+      </div>
+    </div>
+  </aside>
+
+  <main id="chat" class="chat">
+    <div id="empty" class="empty">
+      <div class="ring" data-i="msg"></div>
+      <h2>Your messages</h2>
+      <p>Select a conversation to start chatting.</p>
+    </div>
+    <div id="conv" class="conv hide">
+      <header class="chat-h">
+        <button class="ib back" id="back" title="Back" data-i="back"></button>
+        <div id="cav" title="Chat options" style="cursor:pointer"></div>
+        <div class="who" id="who" title="Chat options" style="cursor:pointer"><b id="cn"></b><small id="cs"></small></div>
+        <button class="ib" id="ac" title="Audio call" data-i="phone"></button>
+        <button class="ib" id="vc" title="Video call" data-i="video"></button>
+      </header>
+      <div id="msgs" class="msgs"></div>
+      <div id="replyBar" class="reply-bar hide">
+        <div class="x"><small>Replying to <b id="replyWho"></b></small><p id="replyTxt"></p></div>
+        <button class="ib" id="replyX" title="Cancel reply" data-i="x"></button>
+      </div>
+      <section id="ap" class="ap-tray hide" aria-label="Selected attachments">
+        <div class="ap-head"><div class="ap-t"><b id="apT"></b><small id="apS"></small></div><button type="button" class="ib" id="apX" title="Remove attachments" aria-label="Remove attachments" data-i="x"></button></div>
+        <div class="ap-strip" id="apStrip"></div>
+      </section>
+      <form id="f" class="composer">
+        <div id="epick" class="epick hide"></div>
+        <button type="button" class="ib cbtn" id="imgB" title="Send a photo, video or file" data-i="clip"></button>
+        <button type="button" class="ib cbtn" id="emoB" title="Emoji" data-i="smile"></button>
+        <input type="file" id="file" multiple hidden>
+        <textarea id="txt" rows="1" placeholder="Message" autocomplete="off"></textarea>
+        <button class="send" id="send" title="Send" disabled data-i="send"></button>
+      </form>
+    </div>
+  </main>
+</div>
+
+<div id="sheet" class="sheet hide">
+  <div class="sheet-card"><div id="rrow" class="rrow"></div><div id="rlist" class="rlist"></div><div id="acts" class="acts"></div></div>
+</div>
+
+<section id="call" class="call hide">
+  <video id="rv" autoplay playsinline></video>
+  <video id="lv" autoplay playsinline muted class="hide"></video>
+  <div id="ctop" class="ctop hide"><b id="ctn"></b><span id="ctt"></span></div>
+  <div id="cinfo" class="cinfo"><div id="kav"></div><h2 id="kn"></h2><p id="ks"></p></div>
+  <div id="ctrl" class="ctrl"></div>
+</section>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="rpop" class="rpop hide"></div>
+<div id="vv" class="vv hide">
+  <video id="vvv" playsinline></video>
+  <button class="ib vx" id="vvx" title="Close" data-i="x"></button>
+  <button class="vbig" id="vvbig" title="Play" data-i="play"></button>
+  <div class="vbar" id="vvbar">
+    <button class="ib" id="vvp" title="Play"></button>
+    <span class="vt" id="vvt">0:00</span>
+    <input type="range" id="vvr" min="0" max="1000" value="0" aria-label="Seek">
+    <span class="vt" id="vvd">0:00</span>
+    <button class="ib" id="vvm" title="Mute"></button>
+    <input type="range" id="vvol" class="vol" min="0" max="100" value="100" aria-label="Volume">
+    <button class="ib" id="vvf" title="Full screen" data-i="full"></button>
+  </div>
+</div>
+<div id="lb" class="lb hide"><button class="ib" id="lbx" title="Close" data-i="x"></button><img id="lbi" alt="Photo"></div>
+<div id="scan" class="scan hide" role="dialog" aria-label="Scan QR code">
+  <video id="scanV" playsinline muted></video>
+  <button type="button" class="ib x" id="scanX" title="Close" aria-label="Close" data-i="x"></button>
+  <div class="frm"></div>
+  <p id="scanP"></p>
+</div>
+<div id="qrm" class="modal hide"><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="qrT">
+  <h3 id="qrT">Link a device</h3>
+  <p style="margin-bottom:0">On your phone, open ZeroLog and tap <b>Link with QR code</b>, then scan this. Both devices must be on the same Wi-Fi.</p>
+  <div class="qrbox" id="qrBox"></div>
+  <div class="qrt" id="qrTm"></div>
+  <div class="modal-b"><button type="button" id="qrX">Close</button></div>
+</div></div>
+<div id="pcm" class="modal hide"><form class="modal-card" id="pcF" role="dialog" aria-modal="true" aria-labelledby="pcT">
+  <h3 id="pcT">Set a passcode</h3>
+  <p>Chats, photos and files on this device will be encrypted. You'll need the passcode every time ZeroLog opens. If you forget it, they can't be recovered.</p>
+  <input type="password" id="pc1" class="pcin" placeholder="Passcode (at least 6 characters)" autocomplete="new-password" required>
+  <input type="password" id="pc2" class="pcin" placeholder="Repeat passcode" autocomplete="new-password" required>
+  <small id="pcE" class="pce" role="alert"></small>
+  <div class="modal-b"><button type="button" id="pcX">Cancel</button><button id="pcOk" class="pri">Turn on</button></div>
+</form></div>
+<div id="delm" class="modal hide"><form class="modal-card" id="delFm" role="dialog" aria-modal="true" aria-labelledby="delT">
+  <h3 id="delT">Delete your account?</h3>
+  <p>Your account, username and contacts will be removed, and all chats on this device deleted. This cannot be undone.</p>
+  <input type="password" id="delPw" class="pcin" placeholder="Your password" autocomplete="current-password" required>
+  <small id="delE" class="pce" role="alert"></small>
+  <div class="modal-b"><button type="button" id="delX">Cancel</button><button id="delOk" class="pri del">Delete</button></div>
+</form></div>
+<div id="note" class="modal hide"><div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="noteT" aria-describedby="noteP"><div class="modal-ic" id="noteI"></div><h3 id="noteT"></h3><p id="noteP"></p><div class="modal-b"><button id="noteOk" class="pri">OK</button></div></div></div>
+<div id="dlg" class="modal hide"><div class="modal-card" role="dialog" aria-modal="true"><h3 id="dlgT"></h3><p id="dlgP"></p><div class="modal-b"><button id="dlgNo">Cancel</button><button id="dlgOk" class="dng"></button></div></div></div>
+
+<script>/* PeerJS is self-hosted and loads in the background so it never delays login */window.peerReady=new Promise(function(r){var s=document.createElement("script");s.src="assets/vendor/peerjs.min.js";s.onload=function(){r(true)};s.onerror=function(){r(false)};document.head.appendChild(s)});</script>
+<script type="module" src="assets/js/api.js"></script>
+<!-- app-js:start -->
+<script defer src="assets/dist/app.2c91f16ba7.js"></script>
+<!-- app-js:end -->
+<script>/* register the cache worker right after load so the 2nd visit is instant, even before login */if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+</body>
+</html>

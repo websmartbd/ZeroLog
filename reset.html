@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<title>Reset password - ZeroLog</title>
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<style>
+body{background:var(--bg,#f6f6f8);color:var(--t,#0f0f12);font:15px/1.5 Inter,"Noto Sans Bengali",system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px;box-sizing:border-box}
+@media(prefers-color-scheme:dark){body{--bg:#0a0a0c;--t:#f4f4f6;--card:#131316;--line:#232328}}
+.box{background:var(--card,#fff);border:1px solid var(--line,#e8e8ec);border-radius:16px;padding:28px;max-width:380px;width:100%}
+h1{font-size:20px;margin:0 0 8px}p{color:#888;margin:0 0 18px}
+input{width:100%;box-sizing:border-box;height:44px;border:1px solid var(--line,#ddd);border-radius:10px;padding:0 12px;margin-bottom:12px;font:inherit;background:transparent;color:inherit}
+button{width:100%;height:44px;border:0;border-radius:10px;background:#111;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+@media(prefers-color-scheme:dark){button{background:#f4f4f6;color:#0a0a0c}}
+button:disabled{opacity:.5}.err{color:#e5484d;min-height:20px;font-size:13px}
+</style>
+</head>
+<body>
+<form class="box" id="f">
+  <h1>Choose a new password</h1>
+  <p>Resetting your password signs you out everywhere.</p>
+  <input id="pw" type="password" placeholder="New password (8+ characters)" autocomplete="new-password" required>
+  <input id="pw2" type="password" placeholder="Repeat new password" autocomplete="new-password" required>
+  <div class="err" id="e" role="alert"></div>
+  <button id="go">Reset password</button>
+</form>
+<script>
+const token=new URLSearchParams(location.search).get("token")||"";
+const $=id=>document.getElementById(id);
+if(!token)$("e").textContent="This reset link is incomplete. Request a new one from the log-in page.";
+$("f").onsubmit=async ev=>{
+  ev.preventDefault();
+  const pw=$("pw").value;
+  if(pw.length<8)return $("e").textContent="Password needs at least 8 characters.";
+  if(pw!==$("pw2").value)return $("e").textContent="The passwords don't match.";
+  $("go").disabled=true;$("e").textContent="";
+  try{
+    const r=await fetch("/api/auth/reset-password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({newPassword:pw,token})});
+    if(!r.ok)throw new Error("bad");
+    document.querySelector(".box").innerHTML="<h1>Password changed</h1><p>You can now log in with your new password.</p><button onclick=\"location.href='/'\">Go to ZeroLog</button>";
+  }catch{
+    $("e").textContent="This link has expired or was already used. Request a new one from the log-in page.";
+    $("go").disabled=false;
+  }
+};
+</script>
+</body>
+</html>
