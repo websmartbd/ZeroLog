@@ -152,4 +152,3 @@ ZeroLog/
 
 Some internal names still use `chatly` (storage keys, signature strings).
 Changing them would break saved data and verification between users.
-# ZeroLog-render
