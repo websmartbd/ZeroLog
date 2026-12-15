@@ -3,12 +3,50 @@
 const M=$("msgs");let lpT,lpX=0,lpY=0,lpDone=false;
 const isTouch=()=>matchMedia("(hover:none)").matches;
 function selRow(r){M.querySelectorAll(".mr.sel").forEach(x=>{if(x!==r)x.classList.remove("sel")});if(r)r.classList.toggle("sel")}
-M.addEventListener("pointerdown",e=>{const r=e.target.closest(".mr[data-id]");if(!r||e.target.closest(".mact"))return;lpX=e.clientX;lpY=e.clientY;lpDone=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpDone=true;navigator.vibrate?.(12);openSheet(r.dataset.id)},430)});
-M.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-lpX,e.clientY-lpY)>8)clearTimeout(lpT)});
-["pointerup","pointercancel","scroll"].forEach(ev=>M.addEventListener(ev,()=>clearTimeout(lpT),{passive:true}));
-M.addEventListener("contextmenu",e=>{const r=e.target.closest(".mr[data-id]");if(r){e.preventDefault();clearTimeout(lpT);openSheet(r.dataset.id)}});
+M.addEventListener("pointerdown",e=>{const r=e.target.closest(".mr[data-id]");if(!r||e.target.closest(".mact"))return;lpX=e.clientX;lpY=e.clientY;lpDone=false;clearTimeout(lpT);sw=e.pointerType==="mouse"?null:{r,x:e.clientX,y:e.clientY,dx:0,on:false};
+  lpT=setTimeout(()=>{lpDone=true;sw=null;navigator.vibrate?.(12);longPress(r)},430)});
+M.addEventListener("pointermove",e=>{
+  if(Math.hypot(e.clientX-lpX,e.clientY-lpY)>8)clearTimeout(lpT);
+  if(sw)swipeMove(e);
+});
+["pointerup","pointercancel","scroll"].forEach(ev=>M.addEventListener(ev,e=>{clearTimeout(lpT);if(sw)swipeEnd(e.type==="pointerup")},{passive:true}));
+// Long press: only the reaction bar. The three-dot button opens the other actions.
+function longPress(r){
+  const m=msgs.find(x=>x.id===r.dataset.id);if(!m)return;
+  if(m.deleted||m.type==="call")return openSheet(m.id);
+  openRpop(m.id,r.querySelector(".b,.bw")||r);
+}
+// Swipe a message sideways (either way) to reply to it.
+let sw=null,swiped=false;
+const SW_AT=56;
+function swipeMove(e){
+  const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+  if(!sw.on){
+    if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){sw=null;return}
+    if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return;
+    const m=msgs.find(x=>x.id===sw.r.dataset.id);
+    if(!m||m.deleted||m.type==="call"){sw=null;return}
+    sw.on=true;clearTimeout(lpT);hideRpop();
+    sw.ico=document.createElement("span");sw.ico.className="swico";sw.ico.innerHTML=ic("reply");sw.r.appendChild(sw.ico);
+    sw.r.style.transition="none";
+  }
+  const x=Math.max(-90,Math.min(90,dx*.7)),p=Math.min(1,Math.abs(x)/(SW_AT*.7));
+  sw.dx=x;sw.r.style.transform=`translateX(${x}px)`;
+  sw.ico.style.cssText=(x>0?"left:-40px;":"right:-40px;")+`opacity:${p};transform:translateY(-50%) scale(${.6+.4*p})`;
+}
+function swipeEnd(up){
+  const s=sw;sw=null;if(!s?.on)return;
+  swiped=true;setTimeout(()=>swiped=false,50);
+  const go=up&&Math.abs(s.dx)>=SW_AT*.7,id=s.r.dataset.id;
+  s.r.style.transition="transform .18s ease-out";s.r.style.transform="";
+  setTimeout(()=>{s.ico.remove();s.r.style.transition=""},200);
+  if(go){navigator.vibrate?.(10);const m=msgs.find(x=>x.id===id);if(m)doAct("reply",m)}
+}
+M.addEventListener("contextmenu",e=>{const r=e.target.closest(".mr[data-id]");if(!r)return;e.preventDefault();clearTimeout(lpT);
+  if(isTouch()){if(!lpDone){lpDone=true;longPress(r)}}else openSheet(r.dataset.id)});
 M.addEventListener("click",e=>{
   if(lpDone){lpDone=false;return}
+  if(swiped)return;
   const a=e.target.closest(".mact");if(a){const id=a.closest(".mr").dataset.id;return a.dataset.a==="rx"?openRpop(id,a):openSheet(id)}
   const r=e.target.closest(".rx");if(r)return openSheet(r.closest(".mr").dataset.id,true);
   const vt=e.target.closest(".vthumb");if(vt){const u=urls[vt.dataset.vid];if(u)openVideo(u);return}
@@ -22,7 +60,7 @@ let sheetMsg=null,sheetAt=0,sheetCid=null;
 function openSheet(id,rxOnly){hideRpop();
   const m=msgs.find(x=>x.id===id);if(!m)return;sheetMsg=m;sheetCid=curCid;sheetAt=Date.now();
   const my=m.reactions?.[me.id],mine=m.from===me.id;
-  $("rrow").innerHTML=m.type==="call"||m.deleted?"":REACTS.map(k=>`<button data-k="${k}" class="${my===k?"on":""}" title="${cap(k)}">${EMO[k]}</button>`).join("");
+  $("rrow").innerHTML="";
   $("rlist").innerHTML=Object.entries(m.reactions||{}).map(([uid,k])=>`<div class="rl">${av(uid===me.id?me.name:nameOf(uid),28,false,uid)}<span>${uid===me.id?"You":esc(nameOf(uid))}</span><em>${EMO[k]||""}</em></div>`).join("");
   const acts=[];
   if(m.type!=="call"&&!m.deleted){acts.push(["reply","Reply"]);if(m.text)acts.push(["copy","Copy text"])}
