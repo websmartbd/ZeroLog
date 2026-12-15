@@ -24,7 +24,7 @@ const JS = [
   "icons", "helpers", "state", "peer-config", "notifications", "storage",
   "crypto", "auth", "connection", "settings", "p2p", "files", "sidebar",
   "conversation", "message-actions", "video-viewer", "reactions",
-  "composer", "emoji", "attachments", "device-linking", "backup",
+  "composer", "attachments", "device-linking", "backup",
   "delete-account", "app-lock", "calls", "call-quality", "accounts", "boot",
 ].map((n) => `assets/js/${n}.js`);
 

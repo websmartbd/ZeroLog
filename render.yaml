@@ -1,7 +1,7 @@
 # ZeroLog on Render: ONE free Web Service.
 # The same Node process serves the site, /api/app, Better Auth and the
 # PeerJS signalling WebSocket (/peerjs). No Vercel, no separate
-# PeerServer service. Deploy guide: RENDER-DEPLOY.md
+# PeerServer service. Deploy guide: README.md
 services:
   - type: web
     name: zerolog

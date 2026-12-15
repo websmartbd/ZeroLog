@@ -4,7 +4,7 @@
 // Deploy as a single Web Service on Render — no separate PeerServer
 // deploy, and no Vercel (serverless cannot hold WebSockets). Render's
 // proxy terminates HTTPS/WSS and forwards HTTP/WebSocket upgrades to
-// this process on $PORT; see render.yaml and RENDER-DEPLOY.md.
+// this process on $PORT; see render.yaml and README.md.
 // Messages, calls and files never pass through here; signalling only
 // introduces two devices, then WebRTC carries everything device-to-device.
 import "./lib/env.js";

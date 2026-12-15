@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" id="tc" content="#ffffff">
 <meta name="description" content="Private chat, voice and video calls. Your chats stay on your device.">
 <script>/* apply the saved theme before anything paints */try{const t=localStorage.getItem("chatly_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
@@ -12,7 +12,7 @@
 <link rel="manifest" href="assets/manifest.webmanifest">
 <link rel="preload" href="assets/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <!-- app-css:start -->
-<link rel="stylesheet" href="assets/dist/app.9002cf0d9a.css">
+<link rel="stylesheet" href="assets/dist/app.9f4a8047f3.css">
 <!-- app-css:end -->
 </head>
 <body>
@@ -160,9 +160,7 @@
         <div class="ap-strip" id="apStrip"></div>
       </section>
       <form id="f" class="composer">
-        <div id="epick" class="epick hide"></div>
         <button type="button" class="ib cbtn" id="imgB" title="Send a photo, video or file" data-i="clip"></button>
-        <button type="button" class="ib cbtn" id="emoB" title="Emoji" data-i="smile"></button>
         <input type="file" id="file" multiple hidden>
         <textarea id="txt" rows="1" placeholder="Message" autocomplete="off"></textarea>
         <button class="send" id="send" title="Send" disabled data-i="send"></button>
@@ -234,7 +232,7 @@
 <script>/* PeerJS is self-hosted and loads in the background so it never delays login */window.peerReady=new Promise(function(r){var s=document.createElement("script");s.src="assets/vendor/peerjs.min.js";s.onload=function(){r(true)};s.onerror=function(){r(false)};document.head.appendChild(s)});</script>
 <script type="module" src="assets/js/api.js"></script>
 <!-- app-js:start -->
-<script defer src="assets/dist/app.c05ef03a2d.js"></script>
+<script defer src="assets/dist/app.7e28bdcf69.js"></script>
 <!-- app-js:end -->
 <script>/* register the cache worker right after load so the 2nd visit is instant, even before login */if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 </body>
