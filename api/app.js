@@ -312,6 +312,7 @@ const ops = {
       body: { password: String(b.password || "") }, headers: headersOf(req),
     }).catch(() => null);
     if (!ok?.status) fail(401, "wrong-password");
+    await query('DELETE FROM neon_auth."user" WHERE id::text = $1', [me.id]);
     await query("DELETE FROM users WHERE id = $1", [me.id]); // cascades
     return {};
   },
@@ -382,7 +383,10 @@ const ops = {
     const me = await requireUser(req); requireAdmin(me);
     const ids = (Array.isArray(b.userIds) ? b.userIds : [b.userId]).filter((x) => ID_RE.test(String(x))).slice(0, 200);
     if (ids.includes(me.id)) fail(400, "self");
-    await query("DELETE FROM users WHERE id = ANY($1) AND role <> 'admin'", [ids]); // cascades
+    const gone = await query("SELECT id FROM users WHERE id = ANY($1) AND role <> 'admin'", [ids]);
+    const list = gone.rows.map((x) => x.id);
+    await query('DELETE FROM neon_auth."user" WHERE id::text = ANY($1)', [list]);
+    await query("DELETE FROM users WHERE id = ANY($1)", [list]); // cascades
     return {};
   },
 };
