@@ -60,7 +60,7 @@ $("apStrip").onclick=e=>{
     else if(it.kind==="vid")openVideo(it.url);
   }
 };
-addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ap").classList.contains("hide")&&$("lb").classList.contains("hide")&&$("vv").classList.contains("hide")&&$("sheet").classList.contains("hide")&&$("dlg").classList.contains("hide")&&$("note").classList.contains("hide")&&$("epick").classList.contains("hide")&&!replyTo)closeAp()},true);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("ap").classList.contains("hide")&&$("lb").classList.contains("hide")&&$("vv").classList.contains("hide")&&$("sheet").classList.contains("hide")&&$("dlg").classList.contains("hide")&&$("note").classList.contains("hide")&&!replyTo)closeAp()},true);
 async function sendAttachments(cap,rp){
   if(!apItems.length||!apTo)return;
   const {u,cid:id}=apTo,items=apItems;

@@ -13,7 +13,6 @@ $("rpop").onclick=e=>{const k=e.target.closest("[data-k]"),m=msgs.find(x=>x.id==
 M.addEventListener("scroll",()=>{hideRpop();M.dataset.pin=M.scrollHeight-M.scrollTop-M.clientHeight<160?"1":""},{passive:true});
 document.addEventListener("pointerdown",e=>{
   if(!e.target.closest("#rpop,.mact"))hideRpop();
-  if(!e.target.closest("#epick,#emoB"))$("epick").classList.add("hide");
 },true);
 $("lb").onclick=e=>{if(e.target.id!=="lbi")$("lb").classList.add("hide")};
 ["load","loadedmetadata"].forEach(ev=>M.addEventListener(ev,e=>{if(/^(IMG|VIDEO)$/.test(e.target.tagName)&&M.dataset.pin)M.scrollTop=M.scrollHeight},true));

@@ -6,7 +6,7 @@ function openByCid(id){
   openChat(users.find(x=>x.id===oid)||{id:oid,name:chats[id]?.names?.[oid]||"User"});
 }
 function openChat(u){
-  hideSheet();hideRpop();$("lb").classList.add("hide");$("epick").classList.add("hide");
+  hideSheet();hideRpop();$("lb").classList.add("hide");
   connectTo(u.id); // pre-connect so the first message/unsend goes instantly
   if(cur?.id===u.id){$("chat").classList.add("open");renderMsgs(true);return}
   // selected attachments belong to the chat they were picked in
@@ -21,7 +21,7 @@ function openChat(u){
   if(isDesk())$("txt").focus();
 }
 function closeChat(){
-  hideSheet();hideRpop();$("lb").classList.add("hide");$("epick").classList.add("hide");
+  hideSheet();hideRpop();$("lb").classList.add("hide");
   saveDraft();stopTyping();closeAp();unsubMsgs?.();unsubMsgs=null;cur=null;curCid=null;hideSheet();
   $("chat").classList.remove("open");renderList();
   setTimeout(()=>{if(!cur){$("conv").classList.add("hide");$("empty").classList.remove("hide")}},300);
@@ -95,3 +95,16 @@ function renderMsgs(force){
   }
 }
 
+
+/* Mobile keyboard: follow the visible viewport, otherwise the browser pushes the
+   whole page up and the chat header goes off screen. */
+if(window.visualViewport){
+  const vv=window.visualViewport,root=document.documentElement.style;
+  const fit=()=>{
+    if(vv.scale>1.01)return; // pinch zoom: leave the layout alone
+    const box=$("msgs"),end=box.scrollHeight-box.scrollTop-box.clientHeight<120;
+    root.setProperty("--vvh",vv.height+"px");root.setProperty("--vvt",vv.offsetTop+"px");
+    if(end)box.scrollTop=box.scrollHeight;
+  };
+  vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit);fit();
+}

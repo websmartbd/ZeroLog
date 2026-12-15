@@ -80,9 +80,6 @@
 .rpop{position:fixed;z-index:45;display:flex;gap:2px;padding:5px;background:var(--bg);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow);animation:fade .12s}
 .rpop button{width:42px;height:42px;border-radius:50%;font-size:26px;line-height:1;display:grid;place-items:center;transition:transform .12s,background .12s}
 .rpop button:hover{transform:scale(1.22)}.rpop button.on{background:var(--sf2)}
-.epick{position:absolute;bottom:calc(100% + 4px);left:12px;width:min(336px,calc(100% - 24px));max-height:250px;overflow:auto;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);z-index:6;animation:fade .12s}
-.epick button{height:38px;border-radius:10px;font-size:23px;line-height:1}
-.epick button:hover{background:var(--sf)}
 .callb{display:flex;align-items:center;gap:10px;min-width:230px;white-space:normal}
 .callb.cb{cursor:pointer}
 .callb .cic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,currentColor 12%,transparent);flex:none}

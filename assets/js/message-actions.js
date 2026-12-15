@@ -63,7 +63,7 @@ $("sheet").onclick=e=>{
   if(a&&m){doAct(a.dataset.act,m);return closeSheet()}
   if(!e.target.closest(".sheet-card")&&Date.now()-sheetAt>350)closeSheet();
 };
-addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("vv").classList.contains("hide"))closeVideo();else if(!$("lb").classList.contains("hide"))$("lb").classList.add("hide");else if(!$("rpop").classList.contains("hide"))hideRpop();else if(!$("epick").classList.contains("hide"))$("epick").classList.add("hide");else if(!$("sheet").classList.contains("hide"))closeSheet();else if(replyTo)clearReply()}});
+addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("vv").classList.contains("hide"))closeVideo();else if(!$("lb").classList.contains("hide"))$("lb").classList.add("hide");else if(!$("rpop").classList.contains("hide"))hideRpop();else if(!$("sheet").classList.contains("hide"))closeSheet();else if(replyTo)clearReply()}});
 
 
 async function contactAction(act){

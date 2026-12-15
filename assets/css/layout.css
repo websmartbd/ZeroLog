@@ -1,5 +1,5 @@
 /* ---------- Layout ---------- */
-#app{display:flex;height:100dvh;max-width:1440px;margin:auto}
+#app{display:flex;height:var(--vvh,100dvh);max-width:1440px;margin:auto}
 @media(min-width:1441px){#app{border-inline:1px solid var(--line)}}
 .side{width:380px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--bg);min-height:0}
 .side-h{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 12px 8px 16px}
@@ -37,7 +37,7 @@
 .empty .ring .i{width:30px;height:30px}
 .empty h2{color:var(--t);font-size:18px;font-weight:600}
 
-.chat-h{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 10px 10px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.chat-h{flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 10px 10px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
 .chat-h .who{flex:1;min-width:0}
 .chat-h .who b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-h .who small{display:block;color:var(--m);font-size:12.5px}
