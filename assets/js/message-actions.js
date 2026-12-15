@@ -3,19 +3,18 @@
 const M=$("msgs");let lpT,lpX=0,lpY=0,lpDone=false;
 const isTouch=()=>matchMedia("(hover:none)").matches;
 function selRow(r){M.querySelectorAll(".mr.sel").forEach(x=>{if(x!==r)x.classList.remove("sel")});if(r)r.classList.toggle("sel")}
-M.addEventListener("pointerdown",e=>{const r=e.target.closest(".mr[data-id]");if(!r||e.target.closest(".mact"))return;lpX=e.clientX;lpY=e.clientY;lpDone=false;clearTimeout(lpT);sw=e.pointerType==="mouse"?null:{r,x:e.clientX,y:e.clientY,dx:0,on:false};
+M.addEventListener("pointerdown",e=>{const r=e.target.closest(".mr[data-id]");if(!r||selIds.size||e.target.closest(".mact"))return;lpX=e.clientX;lpY=e.clientY;lpDone=false;clearTimeout(lpT);sw=e.pointerType==="mouse"?null:{r,x:e.clientX,y:e.clientY,dx:0,on:false};
   lpT=setTimeout(()=>{lpDone=true;sw=null;navigator.vibrate?.(12);longPress(r)},430)});
+// Pressing a message must not take focus from the text box, otherwise the keyboard closes.
+M.addEventListener("mousedown",e=>{if(document.activeElement===$("txt")&&e.target.closest(".mr"))e.preventDefault()});
 M.addEventListener("pointermove",e=>{
   if(Math.hypot(e.clientX-lpX,e.clientY-lpY)>8)clearTimeout(lpT);
   if(sw)swipeMove(e);
 });
 ["pointerup","pointercancel","scroll"].forEach(ev=>M.addEventListener(ev,e=>{clearTimeout(lpT);if(sw)swipeEnd(e.type==="pointerup")},{passive:true}));
-// Long press: only the reaction bar. The three-dot button opens the other actions.
-function longPress(r){
-  const m=msgs.find(x=>x.id===r.dataset.id);if(!m)return;
-  if(m.deleted||m.type==="call")return openSheet(m.id);
-  openRpop(m.id,r.querySelector(".b,.bw")||r);
-}
+// Long press selects the message: the header turns into a selection bar and one
+// selected message gets the reaction bar. Tap more messages to select them too.
+function longPress(r){if(r.dataset.id)toggleSel(r.dataset.id)}
 // Swipe a message sideways (either way) to reply to it.
 let sw=null,swiped=false;
 const SW_AT=56;
@@ -47,6 +46,7 @@ M.addEventListener("contextmenu",e=>{const r=e.target.closest(".mr[data-id]");if
 M.addEventListener("click",e=>{
   if(lpDone){lpDone=false;return}
   if(swiped)return;
+  if(selIds.size){const r=e.target.closest(".mr[data-id]");if(r)toggleSel(r.dataset.id);return}
   const a=e.target.closest(".mact");if(a){const id=a.closest(".mr").dataset.id;return a.dataset.a==="rx"?openRpop(id,a):openSheet(id)}
   const r=e.target.closest(".rx");if(r)return openSheet(r.closest(".mr").dataset.id,true);
   const vt=e.target.closest(".vthumb");if(vt){const u=urls[vt.dataset.vid];if(u)openVideo(u);return}
@@ -94,6 +94,7 @@ async function delChat(){
 function closeSheet(){if(history.state?.sheet)history.back();else hideSheet()}
 $("sheet").onclick=e=>{
   const k=e.target.closest("[data-k]"),a=e.target.closest("[data-act]"),m=sheetMsg;
+  if(a&&/^seldel/.test(a.dataset.act)&&sheetCid===curCid)return selDelete(a.dataset.act==="seldelall");
   if(a?.dataset.act==="delchat"){hideSheet();return delChat()}
   if(a?.dataset.act==="removecontact"||a?.dataset.act==="blockuser"||a?.dataset.act==="unblockuser"){hideSheet();return contactAction(a.dataset.act)}
   if(sheetCid!==curCid){hideSheet();return}
@@ -125,4 +126,54 @@ async function contactAction(act){
     refreshSoon();
     toast(block?"User blocked":"Contact removed");
   }catch(e){console.warn(e);toast("Couldn't do that. Try again.")}
+}
+
+/* ---------- Selection mode ---------- */
+const selIds=new Set();
+const selbar=document.createElement("div");selbar.className="selbar hide";
+selbar.innerHTML=`<button class="ib" data-s="x" title="Cancel">${ic("back")}</button><b id="selN">1</b><span class="sp"></span><button class="ib" data-s="reply" title="Reply">${ic("reply")}</button><button class="ib" data-s="copy" title="Copy text">${ic("copy")}</button><button class="ib" data-s="del" title="Delete">${ic("trash")}</button>`;
+document.querySelector(".chat-h").appendChild(selbar);
+const selMsgs=()=>msgs.filter(m=>selIds.has(m.id));
+const canAct=m=>!!m&&!m.deleted&&m.type!=="call";
+function toggleSel(id){
+  if(selIds.has(id))selIds.delete(id);else selIds.add(id);
+  if(!selIds.size)return clearSel();
+  if(!history.state?.sel)history.pushState({...(history.state||{}),sel:1},"");
+  refreshSel();
+}
+function refreshSel(){
+  const n=selIds.size;M.classList.toggle("selmode",n>0);selbar.classList.toggle("hide",!n);
+  $("selN").textContent=n;
+  M.querySelectorAll(".mr.picked").forEach(r=>{if(!selIds.has(r.dataset.id))r.classList.remove("picked")});
+  const ms=selMsgs(),one=ms.length===1?ms[0]:null;
+  ms.forEach(m=>M.querySelector(`.mr[data-id="${CSS.escape(m.id)}"]`)?.classList.add("picked"));
+  selbar.querySelector('[data-s="reply"]').classList.toggle("hide",!canAct(one));
+  selbar.querySelector('[data-s="copy"]').classList.toggle("hide",!ms.some(m=>m.text&&!m.deleted));
+  const row=one&&M.querySelector(`.mr[data-id="${CSS.escape(one.id)}"]`);
+  if(row&&canAct(one)){navigator.vibrate?.(8);openRpop(one.id,row.querySelector(".b,.bw")||row)}else hideRpop();
+}
+function clearSel(popped){
+  selIds.clear();M.classList.remove("selmode");selbar.classList.add("hide");hideRpop();
+  M.querySelectorAll(".mr.picked").forEach(r=>r.classList.remove("picked"));
+  if(!popped&&history.state?.sel)history.go(history.state.sheet?-2:-1);
+}
+selbar.onclick=e=>{
+  const b=e.target.closest("[data-s]");if(!b)return;
+  const ms=selMsgs(),k=b.dataset.s;
+  if(k==="x")return clearSel();
+  if(k==="reply"){const m=ms[0];clearSel();if(canAct(m))doAct("reply",m);return}
+  if(k==="copy"){const t=ms.filter(m=>m.text&&!m.deleted).map(m=>m.text).join("\n");clearSel();if(t)navigator.clipboard?.writeText(t).then(()=>toast("Copied"));return}
+  if(k==="del")openDelSheet();
+};
+function openDelSheet(){
+  const ms=selMsgs();if(!ms.length)return;
+  const mineAll=ms.every(m=>m.from===me.id&&canAct(m));
+  sheetMsg=null;sheetCid=curCid;sheetAt=Date.now();$("rrow").innerHTML="";$("rlist").innerHTML="";
+  $("acts").innerHTML=`<button data-act="seldelme">${ic("x")}Delete for me</button>`+(mineAll?`<button data-act="seldelall" class="danger">${ic("trash")}Unsend for everyone</button>`:"");
+  $("sheet").classList.remove("hide");
+  if(!history.state?.sheet)history.pushState({...(history.state||{}),sheet:1},"");
+}
+function selDelete(all){
+  const ids=[...selIds];hideSheet();clearSel();
+  ids.forEach(id=>{const m=msgs.find(x=>x.id===id);if(m)doAct(all?"trash":"x",m)});
 }

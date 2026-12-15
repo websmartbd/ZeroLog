@@ -37,10 +37,16 @@
 .empty .ring .i{width:30px;height:30px}
 .empty h2{color:var(--t);font-size:18px;font-weight:600}
 
-.chat-h{flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 10px 10px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+.chat-h{position:relative;flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 10px 10px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
 .chat-h .who{flex:1;min-width:0}
 .chat-h .who b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-h .who small{display:block;color:var(--m);font-size:12.5px}
 .chat-h .ib .i{width:21px;height:21px}
 .back{display:none;margin-left:-8px}
 
+
+.selbar{position:absolute;inset:0;z-index:3;display:flex;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 10px 10px 10px;background:var(--bg)}
+.selbar.hide{display:none}
+.selbar b{font-size:18px;font-weight:600;margin-left:8px}
+.selbar .sp{flex:1}
+.selbar .ib .i{width:21px;height:21px}

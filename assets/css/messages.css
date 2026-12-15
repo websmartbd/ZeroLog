@@ -98,3 +98,8 @@
 .mr{position:relative}
 .swico{position:absolute;top:50%;width:30px;height:30px;border-radius:50%;background:var(--sf2);color:var(--t);display:grid;place-items:center;pointer-events:none;opacity:0}
 .swico .i{width:16px;height:16px}
+
+/* selection mode */
+.mr{isolation:isolate}
+.mr.picked::before{content:"";position:absolute;left:-14px;right:-14px;top:-5px;bottom:-5px;background:color-mix(in srgb,var(--t) 14%,transparent);z-index:-1}
+.selmode .mact{display:none!important}

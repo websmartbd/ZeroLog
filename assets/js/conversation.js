@@ -6,7 +6,7 @@ function openByCid(id){
   openChat(users.find(x=>x.id===oid)||{id:oid,name:chats[id]?.names?.[oid]||"User"});
 }
 function openChat(u){
-  hideSheet();hideRpop();$("lb").classList.add("hide");
+  hideSheet();hideRpop();clearSel(true);$("lb").classList.add("hide");
   connectTo(u.id); // pre-connect so the first message/unsend goes instantly
   if(cur?.id===u.id){$("chat").classList.add("open");renderMsgs(true);return}
   // selected attachments belong to the chat they were picked in
@@ -21,13 +21,13 @@ function openChat(u){
   if(isDesk())$("txt").focus();
 }
 function closeChat(){
-  hideSheet();hideRpop();$("lb").classList.add("hide");
+  hideSheet();hideRpop();clearSel(true);$("lb").classList.add("hide");
   saveDraft();stopTyping();closeAp();unsubMsgs?.();unsubMsgs=null;cur=null;curCid=null;hideSheet();
   $("chat").classList.remove("open");renderList();
   setTimeout(()=>{if(!cur){$("conv").classList.add("hide");$("empty").classList.remove("hide")}},300);
 }
 $("back").onclick=()=>history.state?.chat?history.back():closeChat();
-addEventListener("popstate",()=>{if(!$("sheet").classList.contains("hide"))return hideSheet();if(cur&&!history.state?.chat)closeChat()});
+addEventListener("popstate",()=>{if(!$("sheet").classList.contains("hide"))return hideSheet();if(selIds.size)return clearSel(true);if(cur&&!history.state?.chat)closeChat()});
 
 function renderHead(){
   if(!cur)return;const u=users.find(x=>x.id===cur.id)||cur;
@@ -71,7 +71,7 @@ function renderMsgs(force){
     else if(m.img||m.imgLost)inner=`<div class="b imgb">${m.img?`<img class="pic sk" loading="lazy" decoding="async" src="${esc(m.img)}" alt="Photo">`:`<div class="lost">Photo no longer available</div>`}<div class="cap">${m.text?esc(m.text):""}${meta}</div></div>`;
     else inner=`<div class="b">${m.reply?`<div class="q"><b>${m.reply.from===me.id?"You":esc(nameOf(m.reply.from))}</b>${esc(m.reply.text)}</div>`:""}${esc(m.text)}${meta}</div>`;
     const rxh=rx.length&&!m.deleted?`<button class="rx">${[...new Set(rx)].slice(0,3).map(k=>`<span class="e">${EMO[k]||""}</span>`).join("")}${rx.length>1?`<span>${rx.length}</span>`:""}</button>`:"";
-    items.push({k:"m"+m.id,h:`<div class="mr${mine?" me":""}${sameP?" g":""}${sameN?" gn":""}${rxh?" hasrx":""}" data-id="${esc(m.id)}">${mine?"":`<div class="mav">${sameN?"":av(cur.name,28,false,cur.id)}</div>`}<div class="bw">${inner}${rxh}</div><div class="macts">${m.deleted||m.type==="call"?"":`<button class="mact" data-a="rx" title="React" aria-label="React">${ic("smile")}</button>`}<button class="mact" data-a="more" title="More options" aria-label="More options">${ic("dots")}</button></div></div>`});
+    items.push({k:"m"+m.id,h:`<div class="mr${mine?" me":""}${sameP?" g":""}${sameN?" gn":""}${rxh?" hasrx":""}${selIds.has(m.id)?" picked":""}" data-id="${esc(m.id)}">${mine?"":`<div class="mav">${sameN?"":av(cur.name,28,false,cur.id)}</div>`}<div class="bw">${inner}${rxh}</div><div class="macts">${m.deleted||m.type==="call"?"":`<button class="mact" data-a="rx" title="React" aria-label="React">${ic("smile")}</button>`}<button class="mact" data-a="more" title="More options" aria-label="More options">${ic("dots")}</button></div></div>`});
   });
   if(chats[curCid]?.typing?.[cur.id])items.push({k:"typ",h:`<div class="mr"><div class="mav">${av(cur.name,28,false,cur.id)}</div><div class="b typ-b"><i></i><i></i><i></i></div></div>`});
   // only rows that changed are rebuilt; photos and videos are moved, never reloaded
