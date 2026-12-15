@@ -17,8 +17,9 @@ Only the latest version on the main branch receives security fixes.
   The application server does not store them.
 - Before accepting data, each side signs a random challenge with its ECDSA P-256
   device key. Connections from people who are not contacts are refused.
-- Passwords are hashed by Better Auth. Sessions last 30 days, can be revoked, and
-  are revoked on password reset. Sign-in, sign-up and reset are rate limited.
+- Passwords and sessions are managed by Neon Auth. The server rate limits
+  sign-in, sign-up and reset. A sign-out elsewhere can take up to 30 seconds to
+  apply because sessions are cached.
 - The server re-checks session, role and ban state on API operations.
 - Linking a phone needs the one-time QR key, the same local network and approval
   on the computer. Unlinking revokes the phone.

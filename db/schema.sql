@@ -1,24 +1,22 @@
--- ZeroLog application tables for Neon PostgreSQL.
---
--- Exactly six physical tables in total:
---   users, sessions, accounts, verifications (Better Auth) +
---   connections, devices (this file). There is no rate_limit table:
---   rate-limit counters are rows in verifications (see lib/auth.js).
---
--- Run order:
---   1. Better Auth migration (creates users/sessions/accounts/verifications,
---      including username + admin/banned fields on users).
---   2. This file (connections + devices, plus two small adjustments
---      to the Better Auth users/verifications tables below).
---
--- Deliberately NOT separate tables:
---   * usernames  -> users.username with a UNIQUE index
---   * banned     -> users.banned / ban_reason / ban_expires (Better Auth admin plugin)
---   * requests   -> connections.status = 'pending' + requested_by_id
---   * profiles   -> users.name / username / last_seen_at
---   * loginTries -> Better Auth rate limiting
-
+-- ZeroLog application tables. Accounts, passwords and sessions belong to
+-- Neon Auth (schema neon_auth). These hold what the app itself needs.
 BEGIN;
+
+-- Profile of a Neon Auth user (id = neon_auth."user".id).
+CREATE TABLE IF NOT EXISTS users (
+    id             text PRIMARY KEY,
+    name           text NOT NULL,
+    email          text NOT NULL,
+    email_verified boolean NOT NULL DEFAULT false,
+    username       text UNIQUE,
+    role           text NOT NULL DEFAULT 'user',
+    banned         boolean NOT NULL DEFAULT false,
+    ban_reason     text,
+    ban_expires    timestamptz,
+    last_seen_at   timestamptz,
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    updated_at     timestamptz NOT NULL DEFAULT now()
+);
 
 -- One row per pair of users, whatever state their relationship is in.
 -- user_low_id / user_high_id are the two user ids in sorted order, so the
@@ -86,36 +84,6 @@ CREATE INDEX IF NOT EXISTS devices_user_idx
 CREATE UNIQUE INDEX IF NOT EXISTS devices_user_key_unique
     ON devices (user_id, public_key) WHERE revoked_at IS NULL;
 
--- Presence + fast username lookup live on the Better Auth users table.
--- (username already gets a unique index from the username plugin; this is
--- only the extra app column.)
 ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen_at timestamptz;
-
--- Rate-limit counters live in verifications as 'rate-limit:<hash>' rows
--- (lib/auth.js customStorage). This partial unique index makes the
--- atomic upsert possible without a seventh rate_limit table.
-DO $$
-BEGIN
-    IF EXISTS (SELECT 1 FROM information_schema.tables
-               WHERE table_name = 'verifications') THEN
-        CREATE UNIQUE INDEX IF NOT EXISTS verifications_rate_limit_identifier_unique
-            ON verifications (identifier) WHERE identifier LIKE 'rate-limit:%';
-        CREATE UNIQUE INDEX IF NOT EXISTS verifications_acct_fail_identifier_unique
-            ON verifications (identifier) WHERE identifier LIKE 'acct-fail:%';
-    END IF;
-END $$;
-
--- No content on the server: profile photos stay on the device and travel
--- peer-to-peer. Better Auth's core schema requires a users.image column,
--- so it exists but is constrained to always be NULL (and the API strips
--- it from input and output). There is no avatar upload/storage anywhere.
-DO $$
-BEGIN
-    IF EXISTS (SELECT 1 FROM information_schema.columns
-               WHERE table_name = 'users' AND column_name = 'image')
-       AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'users_image_always_null') THEN
-        ALTER TABLE users ADD CONSTRAINT users_image_always_null CHECK (image IS NULL);
-    END IF;
-END $$;
 
 COMMIT;

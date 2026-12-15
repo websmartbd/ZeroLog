@@ -2,7 +2,7 @@
   "name": "zerolog",
   "version": "1.0.0",
   "private": true,
-  "description": "Private browser chat, voice and video calls \u2014 one Node server (site + API + PeerJS signalling), Neon PostgreSQL + Better Auth",
+  "description": "Private browser chat, voice and video calls — one Node server (site + API + PeerJS signalling), Neon PostgreSQL + Better Auth",
   "engines": {
     "node": ">=20"
   },
@@ -16,7 +16,6 @@
     "build:assets": "node scripts/build-assets.js"
   },
   "dependencies": {
-    "better-auth": "^1.7.30",
     "compression": "^1.8.2",
     "express": "^4.21.0",
     "peer": "^1.0.2",
@@ -25,6 +24,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
+    "better-auth": "^1.7.30",
     "esbuild": "^0.28.2"
   },
   "type": "module",

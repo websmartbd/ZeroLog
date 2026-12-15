@@ -1,5 +1,5 @@
 // ZeroLog single server: ONE Node process, ONE port.
-// Serves the static site, /api/app, /api/auth/* (Better Auth) and the
+// Serves the static site, /api/app, /api/auth/* (Neon Auth) and the
 // PeerJS signalling server (mounted at /peerjs) on the same HTTP server.
 // Deploy as a single Web Service on Render — no separate PeerServer
 // deploy, and no Vercel (serverless cannot hold WebSockets). Render's
@@ -35,9 +35,9 @@ const CONNECTS_PER_MIN = +process.env.CONNECTS_PER_MIN || 40;
 if (PROD) {
   const missing = [];
   if (!process.env.DATABASE_URL) missing.push("DATABASE_URL");
-  if (!process.env.BETTER_AUTH_SECRET || process.env.BETTER_AUTH_SECRET.length < 32) missing.push("BETTER_AUTH_SECRET (32+ chars)");
-  if (!process.env.BETTER_AUTH_URL) missing.push("BETTER_AUTH_URL");
-  else { try { new URL(process.env.BETTER_AUTH_URL); } catch { missing.push("BETTER_AUTH_URL (valid URL)"); } }
+  if (!process.env.NEON_AUTH_URL) missing.push("NEON_AUTH_URL");
+  if (!process.env.APP_URL) missing.push("APP_URL");
+  else { try { new URL(process.env.APP_URL); } catch { missing.push("APP_URL (valid URL)"); } }
   if (!PEER_SECRET || PEER_SECRET.length < 24) missing.push("PEER_SECRET (24+ chars)");
   if (missing.length) {
     console.error(`Refusing to start in production: set ${missing.join(", ")}`);
@@ -48,12 +48,11 @@ if (PROD) {
 }
 
 /* ---------- peer origin allowlist ----------
-   Derived from BETTER_AUTH_URL + TRUSTED_ORIGINS (same values Better Auth
-   trusts). Same-host origins are always allowed (the signalling socket is
+   Derived from APP_URL + TRUSTED_ORIGINS. Same-host origins are always allowed (the signalling socket is
    same-origin by design); localhost origins are allowed outside production
    so local test works on any port. */
 const ALLOWED_ORIGINS = new Set();
-for (const v of [process.env.BETTER_AUTH_URL, ...(process.env.TRUSTED_ORIGINS || "").split(",")]) {
+for (const v of [process.env.APP_URL, ...(process.env.TRUSTED_ORIGINS || "").split(",")]) {
   const s = String(v || "").trim().replace(/\/$/, "");
   if (s) { try { ALLOWED_ORIGINS.add(new URL(s).origin); } catch { /* ignore malformed */ } }
 }
@@ -159,8 +158,8 @@ app.use(compression({ threshold: 1024 }));
 let peers = 0;
 app.get("/health", (req, res) => res.set("Cache-Control", "no-store").json({ ok: true, peers, up: Math.round(process.uptime()) }));
 
-// Better Auth first, BEFORE any body parser: its handler reads the raw
-// request stream itself (and strips `image` in both directions).
+// Auth routes first, BEFORE any body parser: its handler reads the raw
+// request stream itself.
 app.all("/api/auth/*", (req, res) => {
   authHandler(req, res).catch((e) => { console.error(e); if (!res.headersSent) res.status(500).json({ error: "server" }); });
 });
@@ -241,7 +240,6 @@ server.on("upgrade", (req, socket) => {
 if (process.env.DATABASE_URL) {
   query("ALTER TABLE connections ADD COLUMN IF NOT EXISTS blocked_by2_id text")
     .then(() => query("ALTER TABLE connections ADD COLUMN IF NOT EXISTS prev_status text"))
-    .then(() => query("CREATE UNIQUE INDEX IF NOT EXISTS verifications_acct_fail_identifier_unique ON verifications (identifier) WHERE identifier LIKE 'acct-fail:%'"))
     .catch((e) => console.warn("schema ensure:", e.message));
 }
 

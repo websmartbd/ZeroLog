@@ -22,8 +22,8 @@ chat database.
 | Piece | Used for |
 |---|---|
 | `server.js` (one Node process) | Static site, `/api/app`, `/api/auth/*` |
-| Better Auth | Accounts, sessions, admin/ban, rate limiting |
-| Neon PostgreSQL | `users`, `sessions`, `accounts`, `verifications`, `connections`, `devices` |
+| Neon Auth | Accounts, passwords, sessions, password-reset mail |
+| Neon PostgreSQL | `neon_auth` schema (Neon Auth); `users`, `connections`, `devices` (the app) |
 | PeerJS public cloud (`0.peerjs.com`) | Signalling: introduces two devices to each other |
 | WebRTC | Messages, files and calls, encrypted, device to device |
 | IndexedDB / localStorage | Chats and files on your device |
@@ -33,7 +33,8 @@ present; only the `/diag` page checks it.
 
 ## Setup
 
-Requires Node 20+ and a Neon database.
+Requires Node 20+ and a Neon database with **Auth enabled**. Add your site
+under the trusted domains in the Neon console (localhost has its own switch).
 
 ```bash
 cp .env.example .env    # fill in the values
@@ -45,11 +46,10 @@ npm start               # http://localhost:3000
 | Variable | Notes |
 |---|---|
 | `DATABASE_URL` | Neon **pooled** connection string |
-| `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
-| `BETTER_AUTH_URL`, `TRUSTED_ORIGINS` | Public URL of the site |
+| `NEON_AUTH_URL` | Auth URL from the Neon console |
+| `APP_URL`, `TRUSTED_ORIGINS` | Public URL of the site |
 | `PEER_SECRET` | 24+ characters; the server requires it in production |
 | `ADMIN_USERNAME` | Optional. The first account registering it becomes admin |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Optional, for password-reset mail |
 
 The `TURN_*` variables have no effect while the app uses the PeerJS defaults.
 
@@ -57,14 +57,14 @@ The `TURN_*` variables have no effect while the app uses the PeerJS defaults.
 
 1. Push the project to GitHub.
 2. In Render choose **New → Blueprint** and connect the repo (`render.yaml`).
-3. Enter `DATABASE_URL` and `ADMIN_USERNAME`. Render generates the two secrets
-   and supplies the port and site URL.
+3. Enter `DATABASE_URL`, `NEON_AUTH_URL` and `ADMIN_USERNAME`. Render
+   generates `PEER_SECRET` and supplies the port and site URL.
 4. Register the admin username yourself before sharing the address.
 5. The free plan sleeps when idle. To keep it awake, call `GET /health` every
    10 minutes from an external cron service.
 
-Keep a single instance. For a custom domain, set `BETTER_AUTH_URL` and
-`TRUSTED_ORIGINS` to it.
+Keep a single instance. For a custom domain, set `APP_URL` and
+`TRUSTED_ORIGINS`/`APP_URL` to it.
 
 To make an existing account admin: `npm run db:promote-admin -- <username>`.
 
