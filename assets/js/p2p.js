@@ -27,7 +27,7 @@ function wire(c){
   allConns.add(c);
   if(!conns[c.peer])conns[c.peer]=c;
   c.auth=false;c._n=rid()+rid();c._in=[];c._born=Date.now();
-  c.on("open",()=>{try{c.send({t:"hi",n:c._n})}catch{}setTimeout(()=>{if(!c.auth)try{c.close()}catch{}},15000);
+  c.on("open",()=>{try{c.send({t:"hi",n:c._n})}catch{}setTimeout(()=>{if(!c.auth)try{c.close()}catch{}},8000);
     const pc=c.peerConnection;
     if(pc)pc.oniceconnectionstatechange=pc.onconnectionstatechange=()=>{
       if(["failed","closed"].includes(pc.iceConnectionState)||pc.connectionState==="failed"){
@@ -119,10 +119,17 @@ async function waitPeer(ms=8000){
     await sleep(300);
   }
 }
-function connectTo(id){
+// A dial that has not finished in 8s is dropped and tried again right away (up to 3 more
+// times): on mobile data a fresh attempt often succeeds where a long wait does not.
+function connectTo(id,n=0){
   if(conns[id]||!peerUp())return;
   const c=peer.connect(id,{reliable:true});if(!c)return;wire(c);
-  setTimeout(()=>{if(!c.open||!c.auth){if(conns[id]===c)delete conns[id];try{c.close()}catch{}flush(id)}},15000);
+  setTimeout(()=>{
+    if(c.open&&c.auth)return;
+    if(conns[id]===c)delete conns[id];
+    try{c.close()}catch{}
+    if(n<3&&me&&(contacts.has(id)||LINKED()))setTimeout(()=>connectTo(id,n+1),300);else flush(id);
+  },8000);
 }
 // small events (seen, reactions, unsend, delivery receipts) also wait in a queue until delivered
 function sendCtl(to,d){
@@ -158,7 +165,7 @@ function flush(uid){
       if(dirty)save();
     }
   }else if(!c)connectTo(uid); // something is waiting: dial now, don't wait for the presence poll
-  else if(!c.auth&&Date.now()-(c._born||0)>15000){
+  else if(!c.auth&&Date.now()-(c._born||0)>8000){
     if(conns[uid]===c)delete conns[uid];
     try{c.close()}catch{}
     connectTo(uid);
@@ -172,7 +179,13 @@ function flushAll(){
     if(!peer||peer.destroyed)initPeer();
     else if(peer.disconnected){try{peer.reconnect()}catch{}}
   }
-  Object.keys(chats).forEach(cid=>{const id=cid.split("_").find(x=>x!==me.id);if(id)flush(id)});
+  let dialed=0;
+  Object.keys(chats).forEach(cid=>{
+    const id=cid.split("_").find(x=>x!==me.id);if(!id)return;
+    // connect ahead of time, so the first message or call does not wait for it
+    if(!LINKED()&&dialed<3&&contacts.has(id)&&isOn(id)&&!conns[id]&&!devConns[id]&&peerUp()){connectTo(id);dialed++}
+    flush(id);
+  });
 }
 
 
