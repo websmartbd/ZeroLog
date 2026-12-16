@@ -1,0 +1,26 @@
+{
+  "name": "zerolog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private browser chat, voice and video calls: one Node server (site + API), Neon PostgreSQL + Neon Auth",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node scripts/check-syntax.js && node scripts/build-assets.js --check",
+    "db:migrate": "node scripts/migrate.js",
+    "db:promote-admin": "node scripts/promote-admin.js",
+    "build:assets": "node scripts/build-assets.js"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "express": "^4.21.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "type": "module",
+  "main": "server.js"
+}

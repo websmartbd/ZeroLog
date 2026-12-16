@@ -1,0 +1,45 @@
+# ZeroLog on Render: ONE free Web Service.
+# The same Node process serves the site, /api/app and the Neon Auth proxy.
+# Deploy guide: README.md
+services:
+  - type: web
+    name: zerolog
+    runtime: node
+    plan: free
+    # Singapore: closest Render region to Bangladesh and to the Neon
+    # ap-southeast-1 database. Region cannot be changed after creation.
+    region: singapore
+    # Rate-limit counters and the session cache live in this process, so
+    # keep exactly one instance.
+    numInstances: 1
+    # Migration is idempotent and runs on every deploy, so the app
+    # tables always match the code (free services have no shell /
+    # pre-deploy command).
+    buildCommand: npm ci && npm run db:migrate
+    startCommand: npm start
+    # Cheap liveness endpoint (no DB/auth): Render deploy gate and the
+    # external keep-alive cron both use it.
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Neon pooled connection string. Render prompts for it when the
+      # Blueprint is created; it is never stored in Git.
+      - key: DATABASE_URL
+        sync: false
+      # Auth URL from the Neon console (Auth -> Configuration)
+      - key: NEON_AUTH_URL
+        sync: false
+      # The account registering this username becomes admin. Render
+      # prompts for it: choose your own username (lowercase letters,
+      # numbers, underscore) and register it immediately after deploy,
+      # before sharing the URL — whoever registers it first gets admin.
+      - key: ADMIN_USERNAME
+        sync: false
+      # APP_URL / TRUSTED_ORIGINS are intentionally absent:
+      # lib/env.js derives them from RENDER_EXTERNAL_URL. Set both
+      # manually in the dashboard only when adding a custom domain.
+      # PORT is intentionally absent: Render injects it and server.js
+      # binds 0.0.0.0:$PORT.

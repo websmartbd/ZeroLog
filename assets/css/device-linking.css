@@ -1,0 +1,39 @@
+/* ---------- Device linking ---------- */
+.btn.alt{background:var(--sf);color:var(--t);display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.alt:hover{background:var(--sf2)}
+.or{display:flex;align-items:center;gap:12px;color:var(--m);font-size:12.5px;margin:18px 0 6px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.scan{position:fixed;inset:0;z-index:66;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;overflow:hidden}
+.scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scan .frm{position:relative;width:min(70vw,270px);aspect-ratio:1;border-radius:28px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+/* corner brackets */
+.scan .frm::before{content:"";position:absolute;inset:0;border:4px solid #fff;border-radius:inherit;transition:border-color .25s;
+  -webkit-mask:linear-gradient(#000 0 0) 0 0/60px 60px no-repeat,linear-gradient(#000 0 0) 100% 0/60px 60px no-repeat,linear-gradient(#000 0 0) 0 100%/60px 60px no-repeat,linear-gradient(#000 0 0) 100% 100%/60px 60px no-repeat;
+  mask:linear-gradient(#000 0 0) 0 0/60px 60px no-repeat,linear-gradient(#000 0 0) 100% 0/60px 60px no-repeat,linear-gradient(#000 0 0) 0 100%/60px 60px no-repeat,linear-gradient(#000 0 0) 100% 100%/60px 60px no-repeat}
+/* scan line while searching for a code */
+.scan .frm::after{content:"";position:absolute;left:18px;right:18px;top:8%;height:2px;border-radius:2px;background:var(--online);box-shadow:0 0 14px 2px var(--online);animation:sweep 1.8s ease-in-out infinite alternate}
+@keyframes sweep{to{top:91%}}
+/* code found: frame locks on and a loader appears */
+.scan.busy .frm{animation:lock .45s ease-out}
+.scan.busy .frm::before{border-color:var(--online)}
+.scan.busy .frm::after{left:calc(50% - 28px);top:calc(50% - 28px);width:56px;height:56px;right:auto;border-radius:50%;background:none;box-shadow:none;border:4px solid rgba(255,255,255,.22);border-top-color:var(--online);animation:lkspin .8s linear infinite}
+@keyframes lock{40%{transform:scale(.93)}}
+@keyframes lkspin{to{transform:rotate(360deg)}}
+.scan:has(p.err) .frm::after{display:none}
+.scan p{position:relative;max-width:300px;text-align:center;font-size:14.5px;line-height:1.45}
+.scan p.err{background:color-mix(in srgb,var(--danger) 92%,transparent);padding:10px 14px;border-radius:12px}
+.scan .x{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;color:#fff;background:rgba(255,255,255,.14);z-index:1}
+.scan .x:hover{background:rgba(255,255,255,.24)}
+.qrbox{background:#fff;border-radius:18px;padding:12px;width:228px;max-width:100%;margin:18px auto 10px;aspect-ratio:1;display:grid;place-items:center}
+.qrbox svg{width:100%;height:100%;display:block}
+.qrt{font-size:12.5px;color:var(--m);font-variant-numeric:tabular-nums;margin-bottom:14px}
+.lkadd{width:100%;text-align:left}
+.lkadd .i{color:var(--m)}
+.lkadd:hover{background:color-mix(in srgb,var(--t) 4%,transparent)}
+.grp>.srow>.i{color:var(--m)}
+.lkdev .pen{color:var(--m)}
+.lkbar{margin:6px 16px;padding:10px 12px;border-radius:12px;background:var(--sf);color:var(--m);font-size:13px;line-height:1.45;display:flex;gap:10px;align-items:flex-start}
+.lkbar .i{width:17px;height:17px;flex:none;margin-top:1px}
+.lkbar.bad{background:color-mix(in srgb,var(--danger) 10%,transparent);color:var(--danger)}
+.linked #lkF{display:none!important}
+
