@@ -3,6 +3,15 @@
 const M=$("msgs");let lpT,lpX=0,lpY=0,lpDone=false;
 const isTouch=()=>matchMedia("(hover:none)").matches;
 function selRow(r){M.querySelectorAll(".mr.sel").forEach(x=>{if(x!==r)x.classList.remove("sel")});if(r)r.classList.toggle("sel")}
+// Remember whether the keyboard was open when a message was pressed; if the browser closes
+// it anyway, open it again (the send button does the same).
+let selKb=false;
+M.addEventListener("pointerdown",()=>{selKb=document.activeElement===$("txt")},true);
+function keepKb(){
+  if(!selKb&&!(typeof txtBlurAt!=="undefined"&&Date.now()-txtBlurAt<800))return;
+  const t=$("txt"),f=()=>{if(document.activeElement!==t)t.focus({preventScroll:true})};
+  requestAnimationFrame(f);setTimeout(f,150);setTimeout(f,450);
+}
 M.addEventListener("pointerdown",e=>{const r=e.target.closest(".mr[data-id]");if(!r||selIds.size||e.target.closest(".mact"))return;lpX=e.clientX;lpY=e.clientY;lpDone=false;clearTimeout(lpT);sw=e.pointerType==="mouse"?null:{r,x:e.clientX,y:e.clientY,dx:0,on:false};
   lpT=setTimeout(()=>{lpDone=true;sw=null;navigator.vibrate?.(12);longPress(r)},430)});
 // Pressing a message must not take focus from the text box, otherwise the keyboard closes.
@@ -136,6 +145,7 @@ document.querySelector(".chat-h").appendChild(selbar);
 const selMsgs=()=>msgs.filter(m=>selIds.has(m.id));
 const canAct=m=>!!m&&!m.deleted&&m.type!=="call";
 function toggleSel(id){
+  keepKb();
   if(selIds.has(id))selIds.delete(id);else selIds.add(id);
   if(!selIds.size)return clearSel();
   if(!history.state?.sel)history.pushState({...(history.state||{}),sel:1},"");
