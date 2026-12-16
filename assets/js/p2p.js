@@ -96,7 +96,7 @@ async function handshake(c,d){
   if(plain)sendProf(c);
   const q=c._in;c._in=[];q.forEach(x=>plain?onData(c.peer,x):callCtl(c,x));
   const w=c._q||[];c._q=[];w.forEach(x=>{try{c.send(x)}catch{}});
-  if(plain)flush(c.peer);
+  if(plain){flush(c.peer);askSync(c.peer)}
 }
 // connections with linked devices (and a phone's own connections) carry call signals only
 function callCtl(c,d){if(d&&(d.t==="cc"||d.t==="cd"))onData(c.peer,d)}

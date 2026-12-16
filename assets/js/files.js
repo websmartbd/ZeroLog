@@ -4,13 +4,13 @@ const urls={},mels={},prog={},recv={};
 function setProg(id,v){if(prog[id]!=null&&Math.round(prog[id]*100)===Math.round(v*100)){prog[id]=v;return}prog[id]=v;const e=document.querySelector(`[data-prog="${CSS.escape(String(id))}"]`);if(e)e.textContent=Math.round(v*100)+"%"}
 async function mediaBlob(id){let b=null;try{b=await idb.get("media",id)}catch{}return b||(LINKED()?lkFetch(id):null)}
 function dropMedia(id){idb.del("media",id).catch(()=>{});if(urls[id])URL.revokeObjectURL(urls[id]);delete urls[id];delete mels[id];delete prog[id];delete recv[id]}
-async function sendFile(c,cid,m){
+async function sendFile(c,cid,m,force){
   const blob=await mediaBlob(m.id);
-  if(!blob){m.pending=false;m.failed=true;changed(cid);return}
-  const n=Math.max(1,Math.ceil(blob.size/CH)),alive=()=>c.open&&m.pending&&!c._busy?.has(m.id)&&(store[cid]||[]).includes(m);
+  if(!blob){if(force){try{c.send({t:"fnone",id:m.id})}catch{}return}m.pending=false;m.failed=true;changed(cid);return}
+  const n=Math.max(1,Math.ceil(blob.size/CH)),alive=()=>c.open&&(m.pending||force)&&!c._busy?.has(m.id)&&(store[cid]||[]).includes(m);
   if(!alive()){c._sent?.delete(m.id);return}
   try{c.send({t:"msg",n:me.name,m:pack({...m,file:{...m.file,n}})})}catch{c._sent?.delete(m.id);return}
-  setProg(m.id,0);if(cid===curCid)renderMsgs();
+  if(!force){setProg(m.id,0);if(cid===curCid)renderMsgs()}
   for(let i=0;i<n;i++){
     if(!alive())break;
     const b=await blob.slice(i*CH,(i+1)*CH).arrayBuffer();
@@ -18,7 +18,7 @@ async function sendFile(c,cid,m){
     if(!alive())break;
     try{c.send({t:"fc",id:m.id,i,b})}catch{break}
   }
-  if(!c.open){c._sent?.delete(m.id);delete prog[m.id];if(cid===curCid)renderMsgs()}
+  if(!c.open&&!force){c._sent?.delete(m.id);delete prog[m.id];if(cid===curCid)renderMsgs()}
 }
 // at most 3 files at once from one person, 6 in total, 400 MB in memory
 const recvSlot=(from,size)=>{const v=Object.values(recv);return v.filter(r=>r.from===from).length<3&&v.length<6&&v.reduce((a,r)=>a+r.size,0)+size<=400*1048576};
@@ -101,6 +101,9 @@ async function onData(from,d){
   const list=store[cid]=store[cid]||[];
   if(d.t==="fc")return gotChunk(from,cid,d);
   if(!rateOk(from,d.t==="msg"))return;
+  if(d.t==="sync"){if(d.q)sendSync(from);else if(d.r)gotSync(from,cid,c,d);return}
+  if(d.t==="fget"){serveFile(from,cid,String(d.id));return}
+  if(d.t==="fnone"){const m=findMsg(cid,String(d.id));if(m&&m.file&&!m.have){clearTimeout(recv[m.id]?.timer);delete recv[m.id];delete prog[m.id];m.lost=true;changed(cid)}return}
   if(d.t==="fp"){const m=findMsg(cid,String(d.id));if(m&&m.from===me.id&&m.pending&&m.file){const x=conns[from];if(x?._sentAt)x._sentAt[m.id]=Date.now();setProg(m.id,Math.min(1,Math.max(0,+d.p||0)))}return}
   if(d.t==="nack"){const x=conns[from];x?._sent?.delete(String(d.id));setTimeout(()=>flush(from),1000);return}
   if(d.t==="busy"){const x=conns[from],id=String(d.id);if(x){(x._busy=x._busy||new Set).add(id);x._sent?.delete(id)}setTimeout(()=>{conns[from]?._busy?.delete(id);flush(from)},20000);return}
@@ -180,3 +183,89 @@ function people(){
   return[...users,...extra,...blocked];
 }
 
+
+/* ---------- Restore chat history from the other person ----------
+   After you log out, this device forgets your chats. When you log in again and open a
+   connection with someone whose chat is empty here, ask them for it. They send what they still
+   have: messages first, then the photos and files one by one. Nothing goes through a server. */
+const syncAsked={},SYNC_MAX=3000;
+function askSync(from){
+  if(LINKED()||!contacts.has(from))return;
+  const cid=cidOf(me.id,from),x=conns[from];
+  if(!x?.auth||(store[cid]||[]).length)return;
+  if(Date.now()-(syncAsked[cid]||0)<600000)return;
+  syncAsked[cid]=Date.now();x._syncWait=Date.now()+300000;x._syncN=0;
+  try{x.send({t:"sync",q:1})}catch{}
+}
+async function sendSync(from){
+  const x=conns[from];if(!x?.auth||x._syncBusy)return;x._syncBusy=true;
+  const cid=cidOf(me.id,from),c=chat(cid,from);
+  try{
+    const all=(store[cid]||[]).filter(m=>!m.failed&&safeId(m.id)&&(m.from===me.id||m.from===from)).sort((a,b)=>a.at-b.at).slice(-SYNC_MAX);
+    let batch=[],size=0;
+    const out=async last=>{
+      while(x.open&&((x.dataChannel?.bufferedAmount||0)>1048576||(x.bufferSize||0)>4))await sleep(30);
+      if(!x.open)throw 0;
+      x.send({t:"sync",r:1,ms:batch,last,seen:c.seenSent||0});batch=[];size=0;
+    };
+    for(const m of all){
+      const o={...pack(m),from:m.from};
+      if(o.file)o.file={...o.file,n:Math.max(1,Math.ceil((+o.file.size||0)/CH))};
+      const n=JSON.stringify(o).length;
+      if(batch.length&&(batch.length>=40||size+n>250000))await out(false);
+      batch.push(o);size+=n;
+    }
+    await out(true);
+  }catch{}finally{x._syncBusy=false}
+}
+function gotSync(from,cid,c,d){
+  const x=conns[from];
+  if(!x?._syncWait||Date.now()>x._syncWait||!Array.isArray(d.ms)||d.ms.length>60||++x._syncN>120)return;
+  const list=store[cid]=store[cid]||[],have=new Set(list.map(m=>m.id)),now=Date.now();let n=0;
+  for(const y of d.ms){
+    if(!y||typeof y!=="object"||!safeId(y.id)||have.has(String(y.id))||(c.gone||[]).includes(String(y.id)))continue;
+    if(y.from!==me.id&&y.from!==from)continue;
+    const at=+y.at;if(!Number.isFinite(at)||at<=0)continue;
+    const m={id:String(y.id),from:y.from,text:String(y.text||"").slice(0,4000),at:Math.min(at,now+300000)};
+    if(y.from===me.id){m.dlv=true;m.pending=false}
+    if(y.reply&&safeId(y.reply.id)&&safeId(y.reply.from))m.reply={id:y.reply.id,from:y.reply.from,text:String(y.reply.text||"").slice(0,140)};
+    if(y.reactions&&typeof y.reactions==="object"){m.reactions={};for(const[u,k]of Object.entries(y.reactions))if((u===me.id||u===from)&&REACTS.includes(k))m.reactions[u]=k}
+    if(y.type==="call")Object.assign(m,{type:"call",video:!!y.video,missed:!!y.missed,dur:+y.dur||0});
+    if(typeof y.img==="string"&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(y.img)&&y.img.length<524288)m.img=y.img;
+    const f=y.file;
+    if(f&&typeof f==="object"){
+      const size=+f.size||0,type=String(f.type||"").slice(0,100);
+      if(!(size>0&&size<=MAXF))continue;
+      m.file={name:String(f.name||"file").slice(0,120),type,size,kind:kindOf(type),n:Math.ceil(size/CH)};m.have=false;
+    }
+    list.push(m);have.add(m.id);n++;
+  }
+  if(n)list.sort((a,b)=>a.at-b.at);
+  x._syncGot=(x._syncGot||0)+n;
+  if(!d.last){changed(cid);return}
+  x._syncWait=0;
+  const sn=Math.max(0,+d.seen||0);if(sn){c.seen[from]=Math.max(c.seen[from]||0,sn);c.delivered[from]=Math.max(c.delivered[from]||0,c.seen[from])}
+  refreshLast(cid);c.unread[me.id]=0;changed(cid);saveNow();
+  if(x._syncGot){toast(`Chat history restored (${x._syncGot} messages)`);pullFiles(from,cid)}
+}
+// ask for the files of restored messages, newest first, one at a time
+async function pullFiles(from,cid){
+  for(const m of [...(store[cid]||[])].reverse()){
+    if(!m.file||m.have||m.lost||recv[m.id])continue;
+    const x=conns[from];if(!x?.auth)return;
+    try{x.send({t:"fget",id:m.id})}catch{return}
+    const t0=Date.now(),limit=Math.max(60000,m.file.size/51200*1000)+15000;
+    while(!m.have&&!m.lost&&findMsg(cid,m.id)&&Date.now()-t0<limit&&conns[from]?.auth)await sleep(500);
+  }
+}
+// the other person wants a file back: send it (one at a time per connection)
+function serveFile(from,cid,id){
+  const m=findMsg(cid,id),x=conns[from];
+  if(!m?.file||!x?.auth||!safeId(id)||!(m.from===me.id||m.from===from))return;
+  if((x._fqN||0)>=50)return;x._fqN=(x._fqN||0)+1;
+  x._fq=(x._fq||Promise.resolve()).then(async()=>{
+    if(!x.open)return;
+    (x._up=x._up||new Set).add(m.id);
+    try{await sendFile(x,cid,m,true)}finally{x._up.delete(m.id);x._fqN--}
+  }).catch(()=>{x._fqN=Math.max(0,(x._fqN||1)-1)});
+}
