@@ -35,6 +35,10 @@ Only the latest version on the main branch receives security fixes.
   accounts or bans. Its operator can see IP addresses and who connects to whom.
   Someone who knows a user's ID could claim it there and block that user from
   connecting; without the device key they cannot pass the identity check.
+- **Restored history is not verified.** When you log in again, your contact's device supplies
+  the chat history. It can only contain messages between the two of you, but a contact who
+  wants to could present messages you never sent. Anyone who is your accepted contact and
+  has the chat can also request it again after you log out.
 - Direct connections reveal each person's IP address to the other.
 - Chats on the device are unencrypted unless app lock is turned on.
 - No independent security audit has been done.

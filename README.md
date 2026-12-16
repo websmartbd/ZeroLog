@@ -13,6 +13,8 @@ chat database.
   the other device has stored all of it
 - One-to-one voice and video calls with adaptive quality
 - Message requests, blocking, exact-username search (no public user list)
+- Log out and back in: chat history is restored from the other person's device when you
+  both are online (messages first, then photos and files)
 - QR-linked phone (same Wi-Fi; the computer stays the main device)
 - Optional app lock, password-protected text backup, themes, notifications
 - Admin panel at `/admin`: search, filter, ban, unban, delete
@@ -83,6 +85,7 @@ verification between users.
 
 - Both people must be online with the app open; no server copy, no push when closed.
 - There is no working TURN relay, so some mobile or strict networks may not connect.
-- Logging out or clearing browser data deletes chats on that device.
+- Logging out or clearing browser data deletes chats on that device. They come back only
+  from a contact whose device still has them, and only while both are online.
 - An interrupted file transfer starts again from the beginning.
 - No independent security audit. See [SECURITY.md](SECURITY.md).
