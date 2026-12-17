@@ -96,7 +96,7 @@ async function handshake(c,d){
   if(plain)sendProf(c);
   const q=c._in;c._in=[];q.forEach(x=>plain?onData(c.peer,x):callCtl(c,x));
   const w=c._q||[];c._q=[];w.forEach(x=>{try{c.send(x)}catch{}});
-  if(plain){flush(c.peer);askSync(c.peer)}
+  if(plain)flush(c.peer);
 }
 // connections with linked devices (and a phone's own connections) carry call signals only
 function callCtl(c,d){if(d&&(d.t==="cc"||d.t==="cd"))onData(c.peer,d)}
@@ -186,14 +186,6 @@ function flushAll(){
     if(!LINKED()&&dialed<3&&contacts.has(id)&&isOn(id)&&!conns[id]&&!devConns[id]&&peerUp()){connectTo(id);dialed++}
     flush(id);
   });
-  // After logging in again this device has no chats, so nothing above would dial anyone.
-  // Reach out to online contacts with an empty chat so they can send the history back.
-  if(!LINKED()&&peerUp())for(const id of contacts.keys()){
-    const cid=cidOf(me.id,id);
-    if((store[cid]||[]).length||!isOn(id)||Date.now()-(syncDone[cid]||0)<600000)continue;
-    if(conns[id]?.auth)askSync(id);
-    else if(dialed<3&&!conns[id]&&!devConns[id]){connectTo(id);dialed++}
-  }
 }
 window.zlDebug=()=>({me:me?.id,sync:typeof syncAsked!=="undefined"?{asked:syncAsked,done:syncDone,wait:syncWait}:null,peerOpen:!!peer?.open,peerUp:peerUp(),peerDisc:!!peer?.disconnected,peerDestroyed:!!peer?.destroyed,
   contacts:[...contacts.keys()],

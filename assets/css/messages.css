@@ -103,3 +103,8 @@
 .mr{isolation:isolate}
 .mr.picked::before{content:"";position:absolute;left:-14px;right:-14px;top:-5px;bottom:-5px;background:color-mix(in srgb,var(--t) 14%,transparent);z-index:-1}
 .selmode .mact{display:none!important}
+
+/* restore old conversation card in an empty chat */
+.rs{margin:auto;max-width:300px;padding:18px;border-radius:16px;background:var(--sf);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.rs b{font-size:15px}.rs small{color:var(--m);line-height:1.45}.rs .btn{margin:6px 0 0;padding:0 22px;height:44px;width:auto}
+.rs .spin{width:20px;height:20px}

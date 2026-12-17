@@ -58,6 +58,7 @@ M.addEventListener("contextmenu",e=>{const r=e.target.closest(".mr[data-id]");if
   if(isTouch()){if(!lpDone){lpDone=true;longPress(r)}}else openSheet(r.dataset.id)});
 M.addEventListener("click",e=>{
   if(lpDone){lpDone=false;return}
+  if(e.target.closest(".rsb")){restoreChat(cur);return}
   if(swiped)return;
   if(selIds.size){const r=e.target.closest(".mr[data-id]");if(r)toggleSel(r.dataset.id);return}
   const a=e.target.closest(".mact");if(a){const id=a.closest(".mr").dataset.id;return a.dataset.a==="rx"?openRpop(id,a):openSheet(id)}

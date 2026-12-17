@@ -189,18 +189,35 @@ function people(){
    connection with someone whose chat is empty here, ask them for it. They send what they still
    have: messages first, then the photos and files one by one. Nothing goes through a server. */
 const syncAsked={},syncDone={},syncWait={},syncBusy={},SYNC_MAX=3000;
-// Two connections can exist between the same pair of devices, and the answer may arrive on the
-// other one, so request state is kept per person here, not on a connection.
-function askSync(from){
-  if(LINKED()||!contacts.has(from))return;
-  const cid=cidOf(me.id,from),x=conns[from];
-  if(!x?.auth||(store[cid]||[]).length)return;
-  if(Date.now()-(syncAsked[cid]||0)<15000||Date.now()-(syncDone[cid]||0)<600000)return;
-  syncAsked[cid]=Date.now();syncWait[from]={until:Date.now()+300000,n:0,got:0};
-  try{x.send({t:"sync",q:1})}catch{}
+// Restoring is started by the person (button inside an empty chat). Two connections can exist
+// between the same pair of devices and the answer may arrive on the other one, so request state is
+// kept per person here, not on a connection.
+const restoreUi={}; // cid -> "busy" | "fail" | "none"
+async function restoreChat(u){
+  if(!u||LINKED()||!contacts.has(u.id))return;
+  const cid=cidOf(me.id,u.id);if(restoreUi[cid]==="busy")return;
+  restoreUi[cid]="busy";if(curCid===cid)renderMsgs();
+  try{
+    if(!await ensureAuth(u.id,15000))throw 0;
+    syncDone[cid]=0;const w=syncWait[u.id]={until:Date.now()+600000,n:0,got:0};
+    // ask; if nothing comes back in 10s ask once more (the first request may have used a connection that was replaced)
+    for(let k=0;k<2&&!w.n;k++){
+      const x=conns[u.id];if(!x?.auth)throw 0;
+      x.send({t:"sync",q:1});
+      for(const t=Date.now();Date.now()-t<10000&&!w.n&&!syncDone[cid];)await sleep(200);
+    }
+    // wait for the last batch; give up if nothing new arrives for 20s
+    let last=-1,lt=Date.now();
+    while(!syncDone[cid]){
+      if(w.n!==last){last=w.n;lt=Date.now()}else if(Date.now()-lt>20000)throw 0;
+      await sleep(300);
+    }
+    if((store[cid]||[]).length)delete restoreUi[cid];else restoreUi[cid]="none";
+  }catch{restoreUi[cid]="fail";delete syncWait[u.id]}
+  if(curCid===cid)renderMsgs();
 }
 async function sendSync(from){
-  const x=conns[from];if(!x?.auth||syncBusy[from])return;syncBusy[from]=true;
+  const x=conns[from];if(!x?.auth||(syncBusy[from]&&Date.now()-syncBusy[from]<60000))return;syncBusy[from]=Date.now();
   const cid=cidOf(me.id,from),c=chat(cid,from);
   try{
     const all=(store[cid]||[]).filter(m=>!m.failed&&safeId(m.id)&&(m.from===me.id||m.from===from)).sort((a,b)=>a.at-b.at).slice(-SYNC_MAX);
@@ -218,7 +235,7 @@ async function sendSync(from){
       batch.push(o);size+=n;
     }
     await out(true);
-  }catch{}finally{syncBusy[from]=false}
+  }catch{}finally{syncBusy[from]=0}
 }
 function gotSync(from,cid,c,d){
   const w=syncWait[from];

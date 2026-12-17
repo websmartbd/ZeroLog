@@ -73,6 +73,13 @@ function renderMsgs(force){
     const rxh=rx.length&&!m.deleted?`<button class="rx">${[...new Set(rx)].slice(0,3).map(k=>`<span class="e">${EMO[k]||""}</span>`).join("")}${rx.length>1?`<span>${rx.length}</span>`:""}</button>`:"";
     items.push({k:"m"+m.id,h:`<div class="mr${mine?" me":""}${sameP?" g":""}${sameN?" gn":""}${rxh?" hasrx":""}${selIds.has(m.id)?" picked":""}" data-id="${esc(m.id)}">${mine?"":`<div class="mav">${sameN?"":av(cur.name,28,false,cur.id)}</div>`}<div class="bw">${inner}${rxh}</div><div class="macts">${m.deleted||m.type==="call"?"":`<button class="mact" data-a="rx" title="React" aria-label="React">${ic("smile")}</button>`}<button class="mact" data-a="more" title="More options" aria-label="More options">${ic("dots")}</button></div></div>`});
   });
+  // an empty chat with a contact: offer to bring the old conversation back from their device
+  if(!msgs.length&&!LINKED()&&contacts.has(cur.id)){
+    const st=restoreUi[curCid],nm=esc(cur.name);
+    const body=st==="busy"?`<i class="spin"></i><b>Restoring…</b><small>Keep this screen open while ${nm}'s device sends your messages.</small>`
+      :`<b>Restore old conversation</b><small>${st==="fail"?`Couldn't reach ${nm}. Ask them to open ZeroLog, then try again.`:st==="none"?`${nm} has no earlier messages with you.`:`Get your earlier messages with ${nm} back from their device. They need to be online.`}</small><button type="button" class="btn rsb">${st==="fail"||st==="none"?"Try again":"Restore"}</button>`;
+    items.push({k:"rs",h:`<div class="rs">${body}</div>`});
+  }
   if(chats[curCid]?.typing?.[cur.id])items.push({k:"typ",h:`<div class="mr"><div class="mav">${av(cur.name,28,false,cur.id)}</div><div class="b typ-b"><i></i><i></i><i></i></div></div>`});
   // only rows that changed are rebuilt; photos and videos are moved, never reloaded
   const old=new Map();for(const e of box.children)if(e.dataset.k)old.set(e.dataset.k,e);
