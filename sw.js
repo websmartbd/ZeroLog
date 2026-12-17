@@ -1,6 +1,6 @@
 // ZeroLog service worker: offline-first app shell + notifications.
 // Bump VERSION on each deploy if you want every user to drop the old cache immediately.
-const VERSION="v4-5069a452";
+const VERSION="v4-e55d3361";
 const STATIC=`zl-static-${VERSION}`;
 
 // Everything the app needs to start. Downloaded once on first visit, then served from disk.
@@ -10,7 +10,7 @@ const CORE=[
   "assets/dist/app.a43b61d2ad.css",
   "assets/vendor/peerjs.min.js",
   "assets/js/api.js",
-  "assets/dist/app.ceb3421903.js",
+  "assets/dist/app.ad87967449.js",
   "assets/fonts/inter/inter-latin-wght-normal.woff2",
   "assets/fonts/noto-sans-bengali/noto-sans-bengali-bengali-wght-normal.woff2",
   "assets/icon.svg",
@@ -21,6 +21,7 @@ const CORE=[
 ];
 // Heavier / rarely needed files: cached in the background so they never delay the first load.
 const LAZY=[
+  "assets/sounds/ringtone.mp3",
   "assets/fonts/inter/inter-latin-ext-wght-normal.woff2",
   "assets/vendor/jsQR.js",
   "assets/vendor/qrcode.js"
