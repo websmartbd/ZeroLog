@@ -20,7 +20,7 @@ window.showError=(code,box=document.querySelector(".nf"))=>{
   box.querySelector("p").textContent=text;
   const a=box.querySelector("a");
   a.textContent=retry?"Try again":"Go to home";
-  a.href=retry?"":"/";
+  a.href=retry?"":"/app";
   a.onclick=retry?e=>{e.preventDefault();location.reload()}:null;
   document.title=(k==="offline"?"":k+": ")+title;
 };
