@@ -188,25 +188,27 @@ function people(){
    After you log out, this device forgets your chats. When you log in again and open a
    connection with someone whose chat is empty here, ask them for it. They send what they still
    have: messages first, then the photos and files one by one. Nothing goes through a server. */
-const syncAsked={},SYNC_MAX=3000;
+const syncAsked={},syncDone={},syncWait={},syncBusy={},SYNC_MAX=3000;
+// Two connections can exist between the same pair of devices, and the answer may arrive on the
+// other one, so request state is kept per person here, not on a connection.
 function askSync(from){
   if(LINKED()||!contacts.has(from))return;
   const cid=cidOf(me.id,from),x=conns[from];
   if(!x?.auth||(store[cid]||[]).length)return;
-  if(Date.now()-(syncAsked[cid]||0)<600000)return;
-  syncAsked[cid]=Date.now();x._syncWait=Date.now()+300000;x._syncN=0;
+  if(Date.now()-(syncAsked[cid]||0)<15000||Date.now()-(syncDone[cid]||0)<600000)return;
+  syncAsked[cid]=Date.now();syncWait[from]={until:Date.now()+300000,n:0,got:0};
   try{x.send({t:"sync",q:1})}catch{}
 }
 async function sendSync(from){
-  const x=conns[from];if(!x?.auth||x._syncBusy)return;x._syncBusy=true;
+  const x=conns[from];if(!x?.auth||syncBusy[from])return;syncBusy[from]=true;
   const cid=cidOf(me.id,from),c=chat(cid,from);
   try{
     const all=(store[cid]||[]).filter(m=>!m.failed&&safeId(m.id)&&(m.from===me.id||m.from===from)).sort((a,b)=>a.at-b.at).slice(-SYNC_MAX);
     let batch=[],size=0;
     const out=async last=>{
-      while(x.open&&((x.dataChannel?.bufferedAmount||0)>1048576||(x.bufferSize||0)>4))await sleep(30);
-      if(!x.open)throw 0;
-      x.send({t:"sync",r:1,ms:batch,last,seen:c.seenSent||0});batch=[];size=0;
+      const y=conns[from];if(!y?.auth||!y.open)throw 0;
+      while(y.open&&((y.dataChannel?.bufferedAmount||0)>1048576||(y.bufferSize||0)>4))await sleep(30);
+      y.send({t:"sync",r:1,ms:batch,last,seen:c.seenSent||0});batch=[];size=0;
     };
     for(const m of all){
       const o={...pack(m),from:m.from};
@@ -216,11 +218,11 @@ async function sendSync(from){
       batch.push(o);size+=n;
     }
     await out(true);
-  }catch{}finally{x._syncBusy=false}
+  }catch{}finally{syncBusy[from]=false}
 }
 function gotSync(from,cid,c,d){
-  const x=conns[from];
-  if(!x?._syncWait||Date.now()>x._syncWait||!Array.isArray(d.ms)||d.ms.length>60||++x._syncN>120)return;
+  const w=syncWait[from];
+  if(!w||Date.now()>w.until||!Array.isArray(d.ms)||d.ms.length>60||++w.n>120)return;
   const list=store[cid]=store[cid]||[],have=new Set(list.map(m=>m.id)),now=Date.now();let n=0;
   for(const y of d.ms){
     if(!y||typeof y!=="object"||!safeId(y.id)||have.has(String(y.id))||(c.gone||[]).includes(String(y.id)))continue;
@@ -241,12 +243,12 @@ function gotSync(from,cid,c,d){
     list.push(m);have.add(m.id);n++;
   }
   if(n)list.sort((a,b)=>a.at-b.at);
-  x._syncGot=(x._syncGot||0)+n;
+  w.got+=n;
   if(!d.last){changed(cid);return}
-  x._syncWait=0;
+  delete syncWait[from];syncDone[cid]=Date.now();
   const sn=Math.max(0,+d.seen||0);if(sn){c.seen[from]=Math.max(c.seen[from]||0,sn);c.delivered[from]=Math.max(c.delivered[from]||0,c.seen[from])}
   refreshLast(cid);c.unread[me.id]=0;changed(cid);saveNow();
-  if(x._syncGot){toast(`Chat history restored (${x._syncGot} messages)`);pullFiles(from,cid)}
+  if(w.got){toast(`Chat history restored (${w.got} messages)`);pullFiles(from,cid)}
 }
 // ask for the files of restored messages, newest first, one at a time
 async function pullFiles(from,cid){
