@@ -13,8 +13,8 @@ chat database.
   the other device has stored all of it
 - One-to-one voice and video calls with adaptive quality
 - Message requests, blocking, exact-username search (no public user list)
-- Log out and back in: chat history is restored from the other person's device when you
-  both are online (messages first, then photos and files)
+- Log out and back in: open the empty chat and tap **Restore old conversation** to get the
+  history back from the other person's device (both online; messages first, then files)
 - QR-linked phone (same Wi-Fi; the computer stays the main device)
 - Optional app lock, password-protected text backup, themes, notifications
 - Admin panel at `/admin`: search, filter, ban, unban, delete
