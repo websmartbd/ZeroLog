@@ -108,3 +108,4 @@
 .rs{margin:auto;max-width:300px;padding:18px;border-radius:16px;background:var(--sf);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .rs b{font-size:15px}.rs small{color:var(--m);line-height:1.45}.rs .btn{margin:6px 0 0;padding:0 22px;height:44px;width:auto}
 .rs .spin{width:20px;height:20px}
+.rs.top{margin:0 auto 12px}

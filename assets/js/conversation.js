@@ -74,11 +74,12 @@ function renderMsgs(force){
     items.push({k:"m"+m.id,h:`<div class="mr${mine?" me":""}${sameP?" g":""}${sameN?" gn":""}${rxh?" hasrx":""}${selIds.has(m.id)?" picked":""}" data-id="${esc(m.id)}">${mine?"":`<div class="mav">${sameN?"":av(cur.name,28,false,cur.id)}</div>`}<div class="bw">${inner}${rxh}</div><div class="macts">${m.deleted||m.type==="call"?"":`<button class="mact" data-a="rx" title="React" aria-label="React">${ic("smile")}</button>`}<button class="mact" data-a="more" title="More options" aria-label="More options">${ic("dots")}</button></div></div>`});
   });
   // an empty chat with a contact: offer to bring the old conversation back from their device
-  if(!msgs.length&&!LINKED()&&contacts.has(cur.id)){
-    const st=restoreUi[curCid],nm=esc(cur.name);
+  const hi=histInfo[curCid],st0=restoreUi[curCid];
+  if(!LINKED()&&contacts.has(cur.id)&&(st0||(hi?.fresh&&hi.n>msgs.length))){
+    const st=st0,nm=esc(cur.name);
     const body=st==="busy"?`<i class="spin"></i><b>Restoring…</b><small>Keep this screen open while ${nm}'s device sends your messages.</small>`
-      :`<b>Restore old conversation</b><small>${st==="fail"?`Couldn't reach ${nm}. Ask them to open ZeroLog, then try again.`:st==="none"?`${nm} has no earlier messages with you.`:`Get your earlier messages with ${nm} back from their device. They need to be online.`}</small><button type="button" class="btn rsb">${st==="fail"||st==="none"?"Try again":"Restore"}</button>`;
-    items.push({k:"rs",h:`<div class="rs">${body}</div>`});
+      :`<b>Restore old conversation</b><small>${st==="fail"?`Couldn't reach ${nm}. Ask them to open ZeroLog, then try again.`:st==="none"?`${nm} has no earlier messages with you.`:`${nm} still has your earlier messages. Bring them back to this device.`}</small><button type="button" class="btn rsb">${st==="fail"||st==="none"?"Try again":"Restore"}</button>`;
+    items.unshift({k:"rs",h:`<div class="rs${msgs.length?" top":""}">${body}</div>`});
   }
   if(chats[curCid]?.typing?.[cur.id])items.push({k:"typ",h:`<div class="mr"><div class="mav">${av(cur.name,28,false,cur.id)}</div><div class="b typ-b"><i></i><i></i><i></i></div></div>`});
   // only rows that changed are rebuilt; photos and videos are moved, never reloaded

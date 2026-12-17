@@ -101,6 +101,11 @@ async function onData(from,d){
   const list=store[cid]=store[cid]||[];
   if(d.t==="fc")return gotChunk(from,cid,d);
   if(!rateOk(from,d.t==="msg"))return;
+  if(d.t==="hist"){
+    const n=Math.min(1e6,Math.max(0,Math.floor(+d.n)||0));
+    const h=histInfo[cid]=histInfo[cid]||{fresh:!(store[cid]||[]).length};h.n=n;
+    if(cid===curCid)renderMsgs();return
+  }
   if(d.t==="sync"){if(d.q)sendSync(from);else if(d.r)gotSync(from,cid,c,d);return}
   if(d.t==="fget"){serveFile(from,cid,String(d.id));return}
   if(d.t==="fnone"){const m=findMsg(cid,String(d.id));if(m&&m.file&&!m.have){clearTimeout(recv[m.id]?.timer);delete recv[m.id];delete prog[m.id];m.lost=true;changed(cid)}return}
@@ -193,6 +198,14 @@ const syncAsked={},syncDone={},syncWait={},syncBusy={},SYNC_MAX=3000;
 // between the same pair of devices and the answer may arrive on the other one, so request state is
 // kept per person here, not on a connection.
 const restoreUi={}; // cid -> "busy" | "fail" | "none"
+// What the other person says they hold for this chat: {n: messages, fresh: this device started empty}.
+// The "Restore old conversation" card only appears when they really have something for us.
+const histInfo={};
+function sendHist(id){
+  if(LINKED()||!contacts.has(id))return;
+  const cid=cidOf(me.id,id),n=(store[cid]||[]).filter(m=>!m.failed&&(m.from===me.id||m.from===id)).length;
+  if(n)try{conns[id]?.send({t:"hist",n})}catch{}
+}
 async function restoreChat(u){
   if(!u||LINKED()||!contacts.has(u.id))return;
   const cid=cidOf(me.id,u.id);if(restoreUi[cid]==="busy")return;
@@ -212,6 +225,7 @@ async function restoreChat(u){
       if(w.n!==last){last=w.n;lt=Date.now()}else if(Date.now()-lt>20000)throw 0;
       await sleep(300);
     }
+    if(histInfo[cid])histInfo[cid].fresh=false;
     if((store[cid]||[]).length)delete restoreUi[cid];else restoreUi[cid]="none";
   }catch{restoreUi[cid]="fail";delete syncWait[u.id]}
   if(curCid===cid)renderMsgs();
