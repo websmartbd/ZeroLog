@@ -8,8 +8,17 @@ function unlockAudio(){
     actx=actx||new(window.AudioContext||window.webkitAudioContext)();
     if(actx.state!=="running")actx.resume().catch(()=>{});
     const s=actx.createBufferSource();s.buffer=actx.createBuffer(1,1,22050);s.connect(actx.destination);s.start(0);
+    loadRingtone();
   }catch{}
 }
+/* The incoming-call ringtone is a short MP3 file, decoded once and looped from memory. */
+let ringBuf=null,ringLoading=false,ringSrc=null;
+async function loadRingtone(){
+  if(ringBuf||ringLoading||!actx)return;ringLoading=true;
+  try{const r=await fetch("assets/sounds/ringtone.mp3");ringBuf=await actx.decodeAudioData(await r.arrayBuffer())}catch{}
+  ringLoading=false;
+}
+function stopRingtone(){try{ringSrc?.stop()}catch{}ringSrc=null}
 ["pointerup","touchend","click","keydown"].forEach(ev=>addEventListener(ev,()=>{if(!actx||actx.state!=="running")unlockAudio()},{capture:true,passive:true}));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&actx&&actx.state!=="running")actx.resume().catch(()=>{})});
 // one note: f Hz for d seconds, starting `at` seconds from now
@@ -26,14 +35,23 @@ function tone(f,d,v=.25,type="triangle",at=0){
 // new message: two quick rising notes
 const ding=()=>{tone(880,.16,.3);tone(1320,.26,.3,"triangle",.12);try{navigator.vibrate?.(60)}catch{}};
 let ringT;
-// ring(true): incoming call melody, repeats until ring(false).  ring(true,true): the caller's soft ring-back tone.
+// ring(true): incoming call (the ringtone file, or a built-in melody until it has loaded) repeats
+// until ring(false).  ring(true,true): the caller's soft ring-back tone.
 function ring(on,back=false){
-  clearInterval(ringT);try{navigator.vibrate?.(0)}catch{}
+  clearInterval(ringT);stopRingtone();try{navigator.vibrate?.(0)}catch{}
   if(!on)return;
-  const r=back
-    ?()=>{tone(440,.9,.12,"sine");tone(480,.9,.12,"sine")}
-    :()=>{[[784,0],[659,.2],[784,.4],[659,.6],[880,.9]].forEach(([f,t])=>tone(f,.2,.35,"triangle",t));try{navigator.vibrate?.([350,150,350])}catch{}};
-  r();ringT=setInterval(r,back?3000:2200);
+  const buzz=()=>{try{navigator.vibrate?.([350,150,350])}catch{}};
+  if(back){const r=()=>{tone(440,.9,.12,"sine");tone(480,.9,.12,"sine")};r();ringT=setInterval(r,3000);return}
+  if(ringBuf&&actx){
+    try{
+      if(actx.state!=="running")actx.resume().catch(()=>{});
+      const src=actx.createBufferSource();src.buffer=ringBuf;src.loop=true;src.connect(actx.destination);src.start();ringSrc=src;
+      buzz();ringT=setInterval(buzz,2400);return;
+    }catch{}
+  }
+  loadRingtone();
+  const r=()=>{[[784,0],[659,.2],[784,.4],[659,.6],[880,.9]].forEach(([f,t])=>tone(f,.2,.35,"triangle",t));buzz()};
+  r();ringT=setInterval(r,2200);
 }
 function updBell(){$("bell").classList.toggle("hide",!("Notification"in window)||Notification.permission!=="default")}
 async function askNotif(){if("Notification"in window&&Notification.permission==="default"){await Notification.requestPermission();updBell()}}
