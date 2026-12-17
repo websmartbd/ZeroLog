@@ -186,10 +186,17 @@ function flushAll(){
     if(!LINKED()&&dialed<3&&contacts.has(id)&&isOn(id)&&!conns[id]&&!devConns[id]&&peerUp()){connectTo(id);dialed++}
     flush(id);
   });
+  // After logging in again this device has no chats, so nothing above would dial anyone.
+  // Reach out to online contacts with an empty chat so they can send the history back.
+  if(!LINKED()&&peerUp())for(const id of contacts.keys()){
+    if(dialed>=3)break;
+    const cid=cidOf(me.id,id);
+    if(!(store[cid]||[]).length&&!conns[id]&&!devConns[id]&&isOn(id)&&Date.now()-(syncAsked[cid]||0)>600000){connectTo(id);dialed++}
+  }
 }
 
 
 // console diagnostic: run zlDebug() in DevTools
-window.zlDebug=()=>({me:me?.id,peerOpen:!!peer?.open,peerUp:peerUp(),peerDisc:!!peer?.disconnected,peerDestroyed:!!peer?.destroyed,
+window.zlDebug=()=>({me:me?.id,syncAsked:typeof syncAsked!=="undefined"?syncAsked:null,peerOpen:!!peer?.open,peerUp:peerUp(),peerDisc:!!peer?.disconnected,peerDestroyed:!!peer?.destroyed,
   contacts:[...contacts.keys()],
   conns:[...allConns].map(c=>({peer:c.peer,open:c.open,auth:c.auth,ice:c.peerConnection?.iceConnectionState}))});
