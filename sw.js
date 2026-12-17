@@ -5,7 +5,7 @@ const STATIC=`zl-static-${VERSION}`;
 
 // Everything the app needs to start. Downloaded once on first visit, then served from disk.
 const CORE=[
-  "./",
+  "app",
   // app-assets:start
   "assets/dist/app.a43b61d2ad.css",
   "assets/vendor/peerjs.min.js",
@@ -71,11 +71,11 @@ self.addEventListener("fetch",e=>{
   if(!isPage&&!isAsset)return;
   e.respondWith((async()=>{
     const c=await caches.open(STATIC);
-    const key=isPage&&url.pathname==="/"&&!url.search?new Request("./"):req;
+    const key=isPage&&url.pathname==="/app"&&!url.search?new Request("./app"):req;
     const hit=await c.match(key,{ignoreSearch:isPage});
     const net=fetch(req).then(r=>{if(r.ok&&(!isPage||r.type==="basic"))c.put(key,r.clone());return r}).catch(()=>null);
     if(hit){e.waitUntil(net);return hit}
-    return (await net)||(isPage?await c.match("./"):Response.error());
+    return (await net)||(isPage?await c.match("./app"):Response.error());
   })());
 });
 
@@ -85,6 +85,6 @@ self.addEventListener("notificationclick",e=>{
   e.waitUntil((async()=>{
     const wins=await self.clients.matchAll({type:"window",includeUncontrolled:true});
     if(wins.length){const w=wins[0];await w.focus();if(tag)w.postMessage({open:tag});return}
-    await self.clients.openWindow("./"+(tag.includes("_")?"#"+tag:""));
+    await self.clients.openWindow("./app"+(tag.includes("_")?"#"+tag:""));
   })());
 });

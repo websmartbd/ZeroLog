@@ -23,7 +23,7 @@ chat database.
 
 | Piece | Used for |
 |---|---|
-| `server.js` (one Node process) | Static site, `/api/app`, `/api/auth/*` |
+| `server.js` (one Node process) | Landing page `/`, chat app `/app`, `/privacy`, `/robots.txt`, `/sitemap.xml`, `/api/app`, `/api/auth/*` |
 | Neon Auth | Accounts, passwords, sessions, password-reset mail |
 | Neon PostgreSQL | `neon_auth` schema (Neon Auth); `users`, `connections`, `devices` (the app) |
 | PeerJS public cloud (`0.peerjs.com`) | Signalling: introduces two devices to each other |
@@ -48,6 +48,7 @@ npm start               # http://localhost:3000
 | `NEON_AUTH_URL` | Auth URL from the Neon console |
 | `APP_URL`, `TRUSTED_ORIGINS` | Public URL of the site |
 | 
+| `GOOGLE_SITE_VERIFICATION` | Optional. Content of Google Search Console's verification meta tag |
 | `ADMIN_USERNAME` | Optional. The first account registering it becomes admin |
 
 ## Deploy on Render

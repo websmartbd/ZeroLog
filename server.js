@@ -5,6 +5,7 @@
 // through the public PeerJS cloud, then WebRTC carries everything directly.
 import "./lib/env.js";
 import http from "node:http";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
@@ -68,7 +69,34 @@ app.all("/api/*", (req, res) => res.status(404).json({ error: "not-found" }));
 
 /* Static site — whitelist only, so server code, .env, lib/, api/, db/,
    test/ and scripts/ are never reachable over HTTP. */
-const PAGES = { "/": "index.html", "/admin": "admin.html", "/privacy": "privacy.html", "/reset": "reset.html", "/error": "error.html" };
+const PAGES = { "/app": "index.html", "/admin": "admin.html", "/reset": "reset.html", "/error": "error.html" };
+// The chat app lives at /app; "/" is the public landing page. Keep the app out of search results.
+app.use((req, res, next) => {
+  if (/^\/(app|admin|reset|error|api)(\/|$)/.test(req.path)) res.set("X-Robots-Tag", "noindex, nofollow");
+  next();
+});
+app.use((req, res, next) => (req.path === "/app/" ? res.redirect(301, "/app") : next())); // keeps relative asset URLs working
+
+// Public pages with the site address filled in (canonical and share tags), read once at startup.
+const SITE = new URL(process.env.APP_URL || "http://localhost:3000").origin;
+const gsc = process.env.GOOGLE_SITE_VERIFICATION
+  ? `<meta name="google-site-verification" content="${String(process.env.GOOGLE_SITE_VERIFICATION).replace(/[^\w-]/g, "")}">` : "";
+const publicPage = (file) => readFileSync(path.join(root, file), "utf8").replaceAll("__SITE__", SITE).replace("<!--GSC-->", gsc);
+const PUBLIC = { "/": publicPage("landing.html"), "/privacy": publicPage("privacy.html"), "/terms": publicPage("terms.html") };
+const modified = Object.fromEntries(["landing.html", "privacy.html", "terms.html"].map((f) => [f, statSync(path.join(root, f)).mtime.toISOString().slice(0, 10)]));
+for (const [route, html] of Object.entries(PUBLIC)) {
+  app.get(route, (req, res) => res.set("Cache-Control", "no-cache").type("html").send(html));
+}
+app.get("/robots.txt", (req, res) => res.type("text/plain").set("Cache-Control", "public, max-age=3600")
+  .send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /reset\nDisallow: /error\n\nSitemap: ${SITE}/sitemap.xml\n`));
+app.get("/sitemap.xml", (req, res) => res.type("application/xml").set("Cache-Control", "public, max-age=3600").send(
+`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${SITE}/</loc><lastmod>${modified["landing.html"]}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>${SITE}/privacy</loc><lastmod>${modified["privacy.html"]}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>${SITE}/terms</loc><lastmod>${modified["terms.html"]}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+</urlset>
+`));
 for (const [route, file] of Object.entries(PAGES)) {
   app.get(route, (req, res) => res.set("Cache-Control", "no-cache").sendFile(path.join(root, file)));
 }

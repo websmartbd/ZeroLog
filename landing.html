@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZeroLog: private device-to-device chat, voice and video calls</title>
+<meta name="description" content="ZeroLog is a private web chat with voice and video calls. Messages, photos and files go straight from your device to your friend's device, and your chats are stored on your device, not on a server.">
+<link rel="canonical" href="__SITE__/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0b0f14">
+<!--GSC-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZeroLog">
+<meta property="og:title" content="ZeroLog: private device-to-device chat, voice and video calls">
+<meta property="og:description" content="Chat, share files and call from your browser. Messages travel directly between devices and your chats stay on your device.">
+<meta property="og:url" content="__SITE__/">
+<meta property="og:image" content="__SITE__/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ZeroLog: private device-to-device chat and calls">
+<meta name="twitter:description" content="Messages, files and calls go straight between devices. Your chats stay on your device.">
+<meta name="twitter:image" content="__SITE__/assets/og.png">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="manifest" href="/assets/manifest.webmanifest">
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/landing.js"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","name":"ZeroLog","url":"__SITE__/"},
+{"@type":"SoftwareApplication","name":"ZeroLog","applicationCategory":"CommunicationApplication","operatingSystem":"Any (web browser)","url":"__SITE__/","image":"__SITE__/assets/og.png",
+ "description":"Private web chat with voice and video calls. Messages, files and calls go directly between devices; chats are stored on your device.",
+ "featureList":["Text messages with replies and reactions","Photos, videos and files up to 100 MB","Voice and video calls","Chats stored on your device","Optional app lock","Link a phone with a QR code"]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Where are my messages stored?","acceptedAnswer":{"@type":"Answer","text":"On your own device, in your browser's storage. ZeroLog has no chat database. Only account details such as your username and email are kept online so that people can find and connect with you."}},
+{"@type":"Question","name":"Are messages and calls encrypted?","acceptedAnswer":{"@type":"Answer","text":"Messages, files and calls travel directly between the two devices over WebRTC, which is encrypted in transit. ZeroLog's server does not carry them."}},
+{"@type":"Question","name":"Do both people need to be online?","acceptedAnswer":{"@type":"Answer","text":"Yes. Because nothing is kept on a server, a message is delivered when both devices are online with the app open."}},
+{"@type":"Question","name":"What happens when I log out?","acceptedAnswer":{"@type":"Answer","text":"Chats on that device are deleted. When you log in again you can bring an old conversation back from your contact's device, if they still have it and are online."}},
+{"@type":"Question","name":"Do I need to install anything?","acceptedAnswer":{"@type":"Answer","text":"No. ZeroLog runs in a modern browser, and you can add it to your home screen to use it like an app."}},
+{"@type":"Question","name":"Why can't I connect on some networks?","acceptedAnswer":{"@type":"Answer","text":"ZeroLog connects devices directly and does not use a relay server. A few strict mobile or office networks block direct connections, so calls and messages may fail there."}}
+]}]}
+</script>
+
+<style>.ic use{pointer-events:none}</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-mobile" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+<symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-checks" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+<symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M10.73 5.08A10.4 10.4 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.39-1.61"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="m2 2 20 20"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
+</defs></svg>
+<header class="site"><div class="w nav">
+  <a class="logo" href="/"><img src="/assets/icon.svg" alt="" width="32" height="32">ZeroLog</a>
+  <nav class="links" aria-label="Main"><a class="h" href="#features">Features</a><a class="h" href="#how">How it works</a><a class="h" href="#faq">FAQ</a><a class="h" href="/privacy">Privacy</a><a class="h" href="/terms">Terms</a><a class="btn s" href="/app">Open<span class="x"> ZeroLog</span></a></nav>
+</div></header>
+<main>
+<div class="hero"><div class="w">
+  <div>
+    <span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>No chat database. Ever.</span>
+    <h1>Private chat and calls that stay on your device</h1>
+    <p class="lead">Message, share photos and files, and make voice and video calls from your browser. Everything goes straight from your device to your friend's device, so there is no chat history on a server to leak.</p>
+    <div class="cta"><a class="btn" href="/app">Start chatting<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn o" href="#how">How it works</a></div>
+    <p class="note">Works in Chrome, Edge, Firefox and Safari. No install needed.</p>
+    <ul class="chips"><li><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Encrypted in transit</li><li><svg class="ic" aria-hidden="true"><use href="#i-mobile"/></svg>Works on phone</li><li><svg class="ic" aria-hidden="true"><use href="#i-eyeoff"/></svg>No public user list</li></ul>
+  </div>
+  <div class="mock" aria-hidden="true">
+    <div class="mh"><div class="av">N</div><div><b>Nila</b><small><i></i>online</small></div><div class="acts"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg></div></div>
+    <div class="mb">
+      <div class="bub in">Did you get the photos?</div>
+      <div class="bub out"><div class="file"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><div><b>trip-day-2.jpg</b><span>2.4 MB</span></div></div><small>10:42 <svg class="ic" aria-hidden="true"><use href="#i-checks"/></svg></small></div>
+      <div class="bub in">Got them, they look great!</div>
+      <div class="call"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg>Video call · 12:08</div>
+    </div>
+    <div class="mf"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg><span>Message</span><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></div>
+  </div>
+</div></div>
+
+<section class="s alt" id="features"><div class="w">
+  <div class="head"><h2>Everything you need to talk, nothing stored on a server</h2>
+  <p class="sub">A simple messenger built around one idea: your conversations belong to you and the people you talk to.</p></div>
+  <div class="grid">
+    <div class="card"><div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-msg"/></svg></div><h3>Device-to-device messaging</h3><p>Text, replies, reactions and delivery ticks. Messages travel directly between devices and are saved only on those devices.</p></div>
+    <div class="card"><div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></div><h3>Photos, videos and files</h3><p>Send files up to 100 MB. A file is marked sent only after the other device has received all of it.</p></div>
+    <div class="card"><div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg></div><h3>Voice and video calls</h3><p>One-to-one calls in the browser with adaptive quality. Audio and video are carried directly between the two devices.</p></div>
+    <div class="card"><div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></div><h3>You choose who can reach you</h3><p>People find you by exact username only. There is no public user list, and you can accept, decline or block requests.</p></div>
+    <div class="card"><div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></div><h3>App lock and backups</h3><p>Protect chats on your device with an optional lock, and save a password-protected text backup whenever you like.</p></div>
+    <div class="card"><div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-mobile"/></svg></div><h3>Use it on your phone too</h3><p>Link a phone by scanning a QR code, or add ZeroLog to your home screen and use it like an app.</p></div>
+  </div>
+</div></section>
+
+<section class="s" id="how"><div class="w">
+  <div class="head"><h2>How ZeroLog works</h2><p class="sub">Three steps from sign-up to your first message.</p></div>
+  <div class="grid steps">
+    <div class="card"><span class="num" aria-hidden="true">1</span><div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-user-plus"/></svg></div><h3>Create an account</h3><p>Pick a username and password. Only basic account details are kept online, so friends can find you.</p></div>
+    <div class="card"><span class="num" aria-hidden="true">2</span><div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></div><h3>Add a friend</h3><p>Search their exact username and send a request. Once they accept, you can chat and call.</p></div>
+    <div class="card"><span class="num" aria-hidden="true">3</span><div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg></div><h3>Talk directly</h3><p>Your devices connect to each other. Messages, files and calls never pass through ZeroLog's server.</p></div>
+  </div>
+</div></section>
+
+<section class="s alt"><div class="w">
+  <div class="head"><h2>Your privacy, in plain words</h2>
+  <p class="sub">Because chats live on your devices, there is no server-side history for anyone to read, sell or lose.</p></div>
+  <div class="split">
+    <div class="pane dark"><h3><svg class="ic" aria-hidden="true"><use href="#i-mobile"/></svg>Stays on your device</h3><ul>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Messages, photos, videos and files</li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Your profile photo</li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Chats are deleted when you log out</li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Encrypted while travelling between devices</li></ul></div>
+    <div class="pane"><h3><svg class="ic" aria-hidden="true"><use href="#i-db"/></svg>Kept online</h3><ul>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Email, username and name</li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Contacts and message requests</li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Last active time</li>
+      <li><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Never your messages or files</li></ul></div>
+  </div>
+  <p class="more">Read the full <a href="/privacy">privacy policy</a> and <a href="/terms">terms of use</a>.</p>
+</div></section>
+
+<section class="s" id="faq"><div class="w">
+  <div class="head"><h2>Frequently asked questions</h2><p class="sub">Quick answers about how ZeroLog handles your messages.</p></div>
+  <div class="faq">
+  <details><summary>Where are my messages stored?</summary><p>On your own device, in your browser's storage. ZeroLog has no chat database. Only account details such as your username and email are kept online so that people can find and connect with you.</p></details>
+  <details><summary>Are messages and calls encrypted?</summary><p>Messages, files and calls travel directly between the two devices over WebRTC, which is encrypted in transit. ZeroLog's server does not carry them.</p></details>
+  <details><summary>Do both people need to be online?</summary><p>Yes. Because nothing is kept on a server, a message is delivered when both devices are online with the app open.</p></details>
+  <details><summary>What happens when I log out?</summary><p>Chats on that device are deleted. When you log in again you can bring an old conversation back from your contact's device, if they still have it and are online.</p></details>
+  <details><summary>Do I need to install anything?</summary><p>No. ZeroLog runs in a modern browser, and you can add it to your home screen to use it like an app.</p></details>
+  <details><summary>Why can't I connect on some networks?</summary><p>ZeroLog connects devices directly and does not use a relay server. A few strict mobile or office networks block direct connections, so calls and messages may fail there.</p></details>
+  </div>
+</div></section>
+
+<section class="s alt"><div class="w"><div class="bn">
+  <div>
+  <h2>What is ZeroLog?</h2>
+  <p>ZeroLog is a privacy-focused web messenger. Messages, photos, files and voice and video calls go straight from your device to your friend's device. Your chats are saved on your own device, not on a server.</p>
+  <p>It runs in your browser with nothing to install. Messages and calls work when both people are online.</p>
+  </div>
+  <a class="btn" href="/app">Open ZeroLog<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</div></div></section>
+</main>
+<footer class="site"><div class="w">
+  <div class="fgrid">
+    <div><a class="logo" href="/"><img src="/assets/icon.svg" alt="" width="32" height="32">ZeroLog</a><p>Private chat, voice and video calls. Your chats stay on your device.</p></div>
+    <div><h4>Product</h4><ul><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+    <div><h4>Legal</h4><ul><li><a href="/privacy">Privacy policy</a></li><li><a href="/terms">Terms of use</a></li></ul></div>
+  </div>
+  <div class="copy"><span>&copy; 2026 ZeroLog</span><span>Chats stay on your device.</span></div>
+</div></footer>
+</body>
+</html>
