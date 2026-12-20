@@ -182,3 +182,20 @@ footer.site{border-top:1px solid var(--line);padding:44px 0 calc(36px + env(safe
   .links a.btn .x{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* how-it-works animation (landing page) */
+.flow{max-width:620px;margin:28px auto 0;padding:22px 18px 18px;background:var(--sf);border:1px solid var(--line);border-radius:22px;text-align:center}
+.flow svg{width:100%;max-width:520px;height:auto;margin:0 auto;overflow:visible}
+.flow figcaption{margin:14px auto 0;max-width:460px;color:var(--m);font-size:14px;line-height:1.5}
+.flow text{text-anchor:middle;font-family:Inter,"Noto Sans Bengali",system-ui,sans-serif}
+.fl-t{font-size:12.5px;font-weight:700;fill:var(--t)}
+.fl-t2{font-size:10.5px;font-weight:500;fill:var(--m)}
+.fl-box{fill:var(--bg);stroke:var(--t);stroke-width:2.2}
+.fl-ln{stroke:var(--t);stroke-width:2;stroke-linecap:round}
+.fl-dot{fill:var(--t)}
+.fl-base{fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round}
+.fl-live{fill:none;stroke:var(--online);stroke-width:3;stroke-linecap:round}
+.fl-ok{fill:var(--online);stroke:var(--sf);stroke-width:2}
+.fl-tick{fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.fl-msg{fill:var(--acc)}.fl-msgd{fill:var(--accT)}
+.fl-file{fill:var(--sf2);stroke:var(--t);stroke-width:1.6}
