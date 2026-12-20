@@ -198,4 +198,14 @@ footer.site{border-top:1px solid var(--line);padding:44px 0 calc(36px + env(safe
 .fl-ok{fill:var(--online);stroke:var(--sf);stroke-width:2}
 .fl-tick{fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 .fl-msg{fill:var(--acc)}.fl-msgd{fill:var(--accT)}
+.fl-t3{font-size:10.5px;font-weight:700;fill:var(--t)}
+.fl-c{font-size:12.5px;font-weight:700;fill:var(--t)}
+.fl-c2{font-weight:500;fill:var(--m)}
+.fl-no{fill:var(--m);stroke:var(--sf);stroke-width:2}
+.fl-pulse{fill:var(--online)}
+.fl-guide path{fill:none;stroke:var(--m);stroke-width:1.8;stroke-dasharray:4 5;stroke-linecap:round}
+.fl-cam{fill:#fff;stroke:none}
+.fl-ring{fill:none;stroke:var(--online);stroke-width:2.5}
+.fl-lockb{fill:var(--online)}
+.fl-lockp{fill:none;stroke:var(--online);stroke-width:2.4;stroke-linecap:round}
 .fl-file{fill:var(--sf2);stroke:var(--t);stroke-width:1.6}

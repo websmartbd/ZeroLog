@@ -13,6 +13,6 @@ document.addEventListener("DOMContentLoaded", function () {
   try {
     if (!window.matchMedia || !matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var s = document.querySelector(".flow svg");
-    if (s && s.pauseAnimations) { s.setCurrentTime(1.4); s.pauseAnimations(); }
+    if (s && s.pauseAnimations) { s.setCurrentTime(8); s.pauseAnimations(); }
   } catch (e) { /* ignore */ }
 });
