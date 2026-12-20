@@ -115,52 +115,138 @@
     <div class="card"><span class="num" aria-hidden="true">3</span><div class="tile"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg></div><h3>Talk directly</h3><p>Your devices connect to each other. Messages, files and calls never pass through ZeroLog's server.</p></div>
   </div>
 <figure class="flow">
-  <svg viewBox="0 0 360 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="flowT flowD">
-    <title id="flowT">Messages go straight to your friend</title>
-    <desc id="flowD">A message travels directly from your device to your friend's device and a reply comes straight back. It does not go through a server.</desc>
+  <svg viewBox="0 0 360 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="flowT flowD">
+    <title id="flowT">How ZeroLog sends and stores messages</title>
+    <desc id="flowD">Step 1: the ZeroLog server only helps two people find each other, like a phone book. Step 2: text, files and calls go straight from your device to your friend's device, not through the server, and are encrypted. Step 3: everything stays only on the two devices, and the server stores nothing.</desc>
 
-    <text x="180" y="30" class="fl-t2">straight to your friend, no server in between</text>
+    <!-- server -->
+    <g transform="translate(180,32)">
+      <rect x="-28" y="-18" width="56" height="36" rx="10" class="fl-box"></rect>
+      <path d="M-15,-6 H15 M-15,6 H15" class="fl-ln"></path>
+      <circle cx="-18" cy="-6" r="1.6" class="fl-dot"></circle><circle cx="-18" cy="6" r="1.6" class="fl-dot"></circle>
+      <g transform="translate(26,-18)" opacity="0">
+        <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.24;.28;.31;.34;1"></animate>
+        <circle r="10" class="fl-ok"></circle>
+        <path d="M-4.5,0 L-1.4,3.2 L4.6,-3.4" class="fl-tick"></path>
+      </g>
+      <g transform="translate(26,-18)" opacity="0">
+        <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;.69;.73;.97;1"></animate>
+        <circle r="10" class="fl-no"></circle>
+        <path d="M-3.5,-3.5 L3.5,3.5 M3.5,-3.5 L-3.5,3.5" class="fl-tick"></path>
+      </g>
+    </g>
+    <text x="180" y="62" class="fl-t">ZeroLog server</text>
+    <text x="180" y="75" class="fl-t2" opacity="1">only helps you find each other
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="1;1;0;0;1" keyTimes="0;.66;.68;.99;1"></animate>
+    </text>
+    <text x="180" y="75" class="fl-t2" opacity="0">stores nothing
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;.68;.71;.97;1"></animate>
+    </text>
 
-    <path d="M68,60 L292,60" class="fl-base"></path>
-    <path d="M68,60 L292,60" class="fl-live"></path>
+    <!-- step 1 guides -->
+    <g class="fl-guide">
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="1;1;.18;.18;1" keyTimes="0;.30;.35;.97;1"></animate>
+      <path d="M54,116 C74,76 108,34 148,32"></path>
+      <path d="M306,116 C286,76 252,34 212,32"></path>
+    </g>
+
+    <!-- direct line -->
+    <path d="M68,140 L292,140" class="fl-base"></path>
+    <path d="M68,140 L292,140" class="fl-live" opacity="0">
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;.33;.38;.97;1"></animate>
+    </path>
+
+    <!-- introduction dots -->
+    <g opacity="0">
+      <circle r="5" class="fl-pulse"></circle>
+      <animateMotion dur="9s" repeatCount="indefinite" path="M54,116 C74,76 108,34 148,32" keyPoints="0;1;1" keyTimes="0;.22;1" calcMode="linear"></animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.2;.24;1"></animate>
+    </g>
+    <g opacity="0">
+      <circle r="5" class="fl-pulse"></circle>
+      <animateMotion dur="9s" begin="0.5s" repeatCount="indefinite" path="M306,116 C286,76 252,34 212,32" keyPoints="0;1;1" keyTimes="0;.22;1" calcMode="linear"></animateMotion>
+      <animate attributeName="opacity" dur="9s" begin="0.5s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.2;.24;1"></animate>
+    </g>
 
     <!-- you -->
-    <g transform="translate(44,60)">
+    <g transform="translate(44,140)">
       <circle r="22" class="fl-box"></circle>
       <circle cy="-6" r="7" fill="#c9b6ff" class="fl-ln"></circle>
       <path d="M-12,14 C-11,4 11,4 12,14" fill="#c9b6ff" class="fl-ln"></path>
     </g>
-    <text x="44" y="102" class="fl-t">You</text>
+    <text x="44" y="182" class="fl-t">You</text>
 
     <!-- friend -->
-    <g transform="translate(316,60)">
+    <g transform="translate(316,140)">
       <circle r="22" class="fl-box"></circle>
       <circle cy="-6" r="7" fill="#bfe8ff" class="fl-ln"></circle>
       <path d="M-12,14 C-11,4 11,4 12,14" fill="#bfe8ff" class="fl-ln"></path>
       <g transform="translate(18,-18)" opacity="0">
-        <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.42;.46;.92;.97;1"></animate>
+        <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.45;.48;.62;.66;1"></animate>
         <circle r="10" class="fl-ok"></circle>
         <path d="M-4.5,0 L-1.4,3.2 L4.6,-3.4" class="fl-tick"></path>
       </g>
     </g>
-    <text x="316" y="102" class="fl-t">Friend</text>
+    <text x="316" y="182" class="fl-t">Friend</text>
 
-    <!-- message: you to friend -->
+    <!-- step 2: text, file and call go device to device -->
     <g opacity="0">
       <rect x="-16" y="-10" width="32" height="20" rx="9" class="fl-msg"></rect>
       <circle cx="-6" r="1.9" class="fl-msgd"></circle><circle r="1.9" class="fl-msgd"></circle><circle cx="6" r="1.9" class="fl-msgd"></circle>
-      <animateMotion dur="4s" repeatCount="indefinite" path="M68,60 L292,60" keyPoints="0;0;1;1" keyTimes="0;.05;.4;1" calcMode="linear"></animateMotion>
-      <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.05;.08;.38;.42;1"></animate>
+      <animateMotion dur="9s" repeatCount="indefinite" path="M68,140 L292,140" keyPoints="0;0;1;1" keyTimes="0;.35;.44;1" calcMode="linear"></animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.35;.36;.43;.445;1"></animate>
     </g>
-    <!-- reply: friend to you -->
     <g opacity="0">
-      <rect x="-16" y="-10" width="32" height="20" rx="9" class="fl-file"></rect>
-      <circle cx="-6" r="1.9" class="fl-dot"></circle><circle r="1.9" class="fl-dot"></circle><circle cx="6" r="1.9" class="fl-dot"></circle>
-      <animateMotion dur="4s" repeatCount="indefinite" path="M292,60 L68,60" keyPoints="0;0;1;1" keyTimes="0;.55;.9;1" calcMode="linear"></animateMotion>
-      <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.55;.58;.88;.92;1"></animate>
+      <rect x="-16" y="-10" width="32" height="20" rx="5" class="fl-file"></rect>
+      <path d="M-7,-3 H7 M-7,3 H2" class="fl-ln"></path>
+      <animateMotion dur="9s" repeatCount="indefinite" path="M292,140 L68,140" keyPoints="0;0;1;1" keyTimes="0;.44;.53;1" calcMode="linear"></animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.44;.45;.52;.535;1"></animate>
     </g>
+    <g opacity="0">
+      <rect x="-16" y="-10" width="32" height="20" rx="10" class="fl-ok"></rect>
+      <path d="M-8,-4 h6.5 a1.5,1.5 0 0 1 1.5,1.5 v5 a1.5,1.5 0 0 1 -1.5,1.5 h-6.5 a1.5,1.5 0 0 1 -1.5,-1.5 v-5 a1.5,1.5 0 0 1 1.5,-1.5 z M3,-0.5 l5,-3 v7 l-5,-3 z" class="fl-cam"></path>
+      <animateMotion dur="9s" repeatCount="indefinite" path="M68,140 L292,140" keyPoints="0;0;1;1" keyTimes="0;.53;.62;1" calcMode="linear"></animateMotion>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.53;.54;.61;.625;1"></animate>
+    </g>
+    <text x="180" y="116" class="fl-t2" opacity="0">text message<animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.35;.37;.43;.445;1"></animate></text>
+    <text x="180" y="116" class="fl-t2" opacity="0">file<animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.44;.46;.52;.535;1"></animate></text>
+    <text x="180" y="116" class="fl-t2" opacity="0">call<animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.53;.55;.61;.625;1"></animate></text>
+
+    <!-- lock: secure device-to-device link -->
+    <g transform="translate(180,140)" opacity="0">
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;.31;.35;.97;1"></animate>
+      <circle r="16" class="fl-ring"><animate attributeName="r" values="16;30" dur="1.8s" repeatCount="indefinite"></animate><animate attributeName="opacity" values=".7;0" dur="1.8s" repeatCount="indefinite"></animate></circle>
+      <circle r="16" class="fl-box"></circle>
+      <path d="M-4.2,-1 V-4 a4.2,4.2 0 0 1 8.4,0 V-1" class="fl-lockp"></path>
+      <rect x="-7" y="-1" width="14" height="10.5" rx="2.5" class="fl-lockb"></rect>
+      <circle cy="3.6" r="1.5" fill="#fff"></circle>
+    </g>
+    <text x="180" y="172" class="fl-t2" opacity="0">encrypted &amp; private
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;.33;.37;.97;1"></animate>
+    </text>
+
+    <!-- step 3 saved on both devices -->
+    <g opacity="0">
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;.69;.73;.97;1"></animate>
+      <g transform="translate(44,208)"><rect x="-26" y="-12" width="52" height="24" rx="8" class="fl-file"></rect><text y="4" class="fl-t3">saved</text></g>
+      <g transform="translate(316,208)"><rect x="-26" y="-12" width="52" height="24" rx="8" class="fl-file"></rect><text y="4" class="fl-t3">saved</text></g>
+    </g>
+
+    <!-- captions -->
+    <text x="180" y="236" class="fl-c" opacity="0">
+      <tspan x="180">Step 1: the server is like a phone book</tspan><tspan x="180" dy="15" class="fl-c2">It only helps you find your friend.</tspan>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;1;1;0;0" keyTimes="0;.02;.30;.33;1"></animate>
+    </text>
+    <text x="180" y="236" class="fl-c" opacity="0">
+      <tspan x="180">Step 2: text, files and calls go direct</tspan><tspan x="180" dy="15" class="fl-c2">Device to device, locked, not via the server.</tspan>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;.33;.36;.64;.67;1"></animate>
+    </text>
+    <text x="180" y="236" class="fl-c" opacity="0">
+      <tspan x="180">Step 3: everything stays on your devices</tspan><tspan x="180" dy="15" class="fl-c2">The server stores nothing.</tspan>
+      <animate attributeName="opacity" dur="9s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;.67;.70;.97;1"></animate>
+    </text>
   </svg>
-  <figcaption>Your message goes straight to your friend's device, and the reply comes straight back. Your chats are saved on your devices, not on a server.</figcaption>
+  <figcaption>The server only helps your devices find each other. Text, files and calls go straight from device to device, and the server stores nothing.</figcaption>
 </figure>
 </div></section>
 
